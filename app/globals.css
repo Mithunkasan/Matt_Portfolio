@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #030712;      /* Deep dark black-slate */
+  --foreground: #e1e9f2;      /* Light Slate text */
+  --primary: #73a0c8;         /* Primary */
+  --secondary: #2e5994;       /* Secondary */
+  --accent: #73a0c8;
+  --success: #22c55e;
+}
+
+.dark {
+  --background: #030712;      /* Deep dark black-slate */
+  --foreground: #e1e9f2;      /* Light Slate text */
+  --primary: #73a0c8;         /* Primary */
+  --secondary: #2e5994;       /* Secondary */
+  --accent: #73a0c8;
+}
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+
+  /* Set cursive font as default sans-serif font */
+  --font-sans: var(--font-cursive), cursive;
+
+  /* Override Slate with shades of new palette */
+  --color-slate-50: #f3f6f9;
+  --color-slate-100: #e8eff4;
+  --color-slate-200: #d1e0ee;
+  --color-slate-205: #cbdbeb;
+  --color-slate-250: #c2d2e1;
+  --color-slate-255: #bccce0;
+  --color-slate-300: #b3cae0;
+  --color-slate-350: #a3b7cb;
+  --color-slate-400: #8fb1d1;
+  --color-slate-450: #8199b0;
+  --color-slate-500: #73a0c8;
+  --color-slate-550: #65819e;
+  --color-slate-600: #5582ae;
+  --color-slate-650: #4d6781;
+  --color-slate-655: #48607a;
+  --color-slate-700: #3e6795;
+  --color-slate-800: #1e293b;
+  --color-slate-850: #0f172a;
+  --color-slate-900: #090e1a;
+  --color-slate-950: #030712;
+  --color-slate-955: #030712;
+
+  /* Override Blue (Primary) */
+  --color-blue-50: #f4f7fb;
+  --color-blue-100: #e9f0f7;
+  --color-blue-200: #caddec;
+  --color-blue-300: #a3c2de;
+  --color-blue-400: #7aa6ce;
+  --color-blue-500: #5287be;
+  --color-blue-600: #2e5994;
+  --color-blue-650: #244b80;
+  --color-blue-700: #1a3c6b;
+  --color-blue-800: #11294c;
+  --color-blue-900: #0c233e;
+  --color-blue-950: #081729;
+
+  /* Override Cyan (Secondary/Accent) */
+  --color-cyan-50: #f6f9fc;
+  --color-cyan-100: #edf2f7;
+  --color-cyan-200: #d2e2ef;
+  --color-cyan-300: #b0cdde;
+  --color-cyan-400: #8db7cc;
+  --color-cyan-500: #73a0c8;
+  --color-cyan-505: #6ea2cf;
+  --color-cyan-550: #638eb3;
+  --color-cyan-600: #5782a8;
+  --color-cyan-700: #3f6385;
+  --color-cyan-800: #294763;
+  --color-cyan-900: #172e42;
+  --color-cyan-950: #0d1b27;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  overflow-x: hidden;
+}
+
+/* Custom Premium Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+  border: 2px solid var(--background);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Smooth layout reveals */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #3b82f6;
+  border-radius: 4px;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #22d3ee;
+}
+
+/* Custom Leaflet Map Dark Theme Overrides */
+.leaflet-container {
+  background-color: #030712 !important;
+  outline: none;
+}
+.custom-leaflet-popup .leaflet-popup-content-wrapper {
+  background: #090e1a !important;
+  color: #f3f4f6 !important;
+  border: 1px solid #1e293b !important;
+  border-radius: 12px !important;
+  padding: 4px !important;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.7) !important;
+}
+.custom-leaflet-popup .leaflet-popup-tip {
+  background: #090e1a !important;
+  border: 1px solid #1e293b !important;
+}
+.leaflet-popup-content {
+  margin: 8px 12px !important;
+}
