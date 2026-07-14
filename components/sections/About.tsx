@@ -132,7 +132,7 @@ export function About() {
                 <img
                   src="/about1.png"
                   alt="Our Team Workspace"
-                  className="w-full h-full object-cover filter grayscale hover:grayscale-0 transition-all duration-500"
+                  className="w-full h-full object-cover object-top filter grayscale hover:grayscale-0 transition-all duration-500"
                 />
               </div>
             </FadeIn>
