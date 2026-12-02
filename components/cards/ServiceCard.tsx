@@ -27,21 +27,21 @@ export function ServiceCard({ service, index }: ServiceCardProps) {
     >
       <GlassCard
         hoverEffect="glow"
-        className="h-full p-6 dark:bg-slate-900/40"
+        className="h-full p-6 bg-white/85 border-[#061e43]/15 shadow-sm hover:shadow-md"
       >
         <div className="relative z-10 flex flex-col h-full justify-between">
           <div>
-            <div className="mb-4 w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/10 to-cyan-500/10 dark:from-blue-500/20 dark:to-cyan-500/20 border border-blue-500/20 dark:border-cyan-500/30 flex items-center justify-center text-blue-600 dark:text-cyan-400 group-hover:scale-110 transition-transform duration-300">
+            <div className="mb-4 w-12 h-12 rounded-xl bg-[#061e43]/10 border border-[#061e43]/15 flex items-center justify-center text-[#061e43] group-hover:scale-110 transition-transform duration-300">
               <Icon name={service.icon} className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors duration-300">
+            <h3 className="text-base sm:text-lg font-bold text-[#061e43] group-hover:text-[#2e5994] transition-colors duration-300">
               {service.title}
             </h3>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="mt-2 text-xs sm:text-sm text-[#061e43]/75 leading-relaxed">
               {service.description}
             </p>
           </div>
-          <div className="mt-4 flex items-center text-xs font-semibold text-blue-600 dark:text-cyan-400 opacity-0 group-hover:opacity-100 translate-x-[-10px] group-hover:translate-x-0 transition-all duration-300">
+          <div className="mt-4 flex items-center text-xs font-semibold text-[#061e43] opacity-0 group-hover:opacity-100 translate-x-[-10px] group-hover:translate-x-0 transition-all duration-300">
             Learn More
             <Icon name="ArrowRight" className="w-3.5 h-3.5 ml-1" />
           </div>

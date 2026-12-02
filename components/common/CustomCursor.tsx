@@ -1,109 +1,93 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 
 export function CustomCursor() {
+  const shouldReduceMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const [visible, setVisible] = useState(false);
 
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
 
-  const springConfig = { damping: 25, stiffness: 250, mass: 0.5 };
+  const springConfig = { damping: 28, stiffness: 350, mass: 0.25 };
   const cursorXSpring = useSpring(cursorX, springConfig);
   const cursorYSpring = useSpring(cursorY, springConfig);
 
   useEffect(() => {
-    const timer = setTimeout(() => setMounted(true), 0);
-    return () => clearTimeout(timer);
-  }, []);
+    // Only mount on devices that support fine pointer (mouse/trackpad)
+    if (typeof window === "undefined" || window.matchMedia("(pointer: coarse)").matches) {
+      return;
+    }
 
-  useEffect(() => {
-    const moveCursor = (e: MouseEvent) => {
+    setMounted(true);
+
+    const onPointerMove = (e: PointerEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
-      if (!isVisible) setIsVisible(true);
+      if (!visible) setVisible(true);
     };
 
-    const handleMouseLeave = () => setIsVisible(false);
-    const handleMouseEnter = () => setIsVisible(true);
-
-    const handleHoverStart = () => setHovered(true);
-    const handleHoverEnd = () => setHovered(false);
-
-    window.addEventListener("mousemove", moveCursor);
-    document.addEventListener("mouseleave", handleMouseLeave);
-    document.addEventListener("mouseenter", handleMouseEnter);
-
-    // Track all interactive element hovers dynamically
-    const updateHoverListeners = () => {
-      const interactives = document.querySelectorAll(
-        'a, button, [role="button"], input, select, textarea, .interactive-hover'
+    // Event delegation for hover detection: only evaluates when element changes, NOT on every pixel move!
+    const onPointerOver = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const isInteractive = Boolean(
+        target.closest('a, button, [role="button"], input, select, textarea, [data-interactive="true"]')
       );
-      interactives.forEach((el) => {
-        el.addEventListener("mouseenter", handleHoverStart);
-        el.addEventListener("mouseleave", handleHoverEnd);
-      });
-
-      return interactives;
+      setHovered(isInteractive);
     };
 
-    const interactives = updateHoverListeners();
+    const onPointerLeave = () => setVisible(false);
+    const onPointerEnter = () => setVisible(true);
 
-    // Re-check on mutation (e.g. page changes/dynamic content)
-    const observer = new MutationObserver(() => {
-      updateHoverListeners();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("pointerover", onPointerOver, { passive: true });
+    document.addEventListener("mouseleave", onPointerLeave);
+    document.addEventListener("mouseenter", onPointerEnter);
 
     return () => {
-      window.removeEventListener("mousemove", moveCursor);
-      document.removeEventListener("mouseleave", handleMouseLeave);
-      document.removeEventListener("mouseenter", handleMouseEnter);
-      interactives.forEach((el) => {
-        el.removeEventListener("mouseenter", handleHoverStart);
-        el.removeEventListener("mouseleave", handleHoverEnd);
-      });
-      observer.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerover", onPointerOver);
+      document.removeEventListener("mouseleave", onPointerLeave);
+      document.removeEventListener("mouseenter", onPointerEnter);
     };
-  }, [cursorX, cursorY, isVisible]);
+  }, [cursorX, cursorY, visible]);
 
-  // Disable custom cursor on touch devices
-  if (!mounted) return null;
-  if (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches) return null;
+  if (!mounted || shouldReduceMotion) return null;
 
   return (
-    <>
-      {/* Inner dot */}
+    <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden select-none">
+      {/* Precision inner core */}
       <motion.div
-        className="fixed top-0 left-0 w-1.5 h-1.5 bg-cyan-500 rounded-full pointer-events-none z-[9999] mix-blend-difference"
+        className="fixed top-0 left-0 w-1.5 h-1.5 bg-[#061e43] rounded-full pointer-events-none"
         style={{
           x: cursorX,
           y: cursorY,
           translateX: "-50%",
           translateY: "-50%",
-          opacity: isVisible ? 1 : 0,
+          opacity: visible ? 1 : 0,
         }}
       />
-      {/* Outer circle */}
+      {/* Smooth trailing focus aura */}
       <motion.div
-        className="fixed top-0 left-0 w-8 h-8 border border-cyan-500/50 rounded-full pointer-events-none z-[9998]"
+        className="fixed top-0 left-0 w-8 h-8 rounded-full border border-[#061e43]/35 pointer-events-none"
         style={{
           x: cursorXSpring,
           y: cursorYSpring,
           translateX: "-50%",
           translateY: "-50%",
-          opacity: isVisible ? 0.8 : 0,
+          opacity: visible ? 0.75 : 0,
         }}
         animate={{
-          scale: hovered ? 1.5 : 1,
-          backgroundColor: hovered ? "rgba(6, 182, 212, 0.1)" : "rgba(6, 182, 212, 0)",
-          borderColor: hovered ? "rgb(6, 182, 212)" : "rgba(6, 182, 212, 0.4)",
+          scale: hovered ? 1.4 : 1,
+          backgroundColor: hovered ? "rgba(6, 30, 67, 0.08)" : "rgba(6, 30, 67, 0)",
+          borderColor: hovered ? "#061e43" : "rgba(6, 30, 67, 0.35)",
         }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
+        transition={{ type: "spring", stiffness: 350, damping: 25 }}
       />
-    </>
+    </div>
   );
 }

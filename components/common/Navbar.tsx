@@ -11,7 +11,11 @@ const navItems = [
   { label: "Home", id: "home" },
   { label: "About", id: "about" },
   { label: "Services", id: "services" },
-  { label: "Technologies", id: "tech" },
+  { label: "Software", id: "software-development" },
+  { label: "Research", id: "research-analytics" },
+  { label: "Data Science", id: "data-science" },
+  { label: "AI / ML", id: "ai-ml-team" },
+  { label: "Hardware & IoT", id: "hardware-engineering" },
   { label: "Projects", id: "projects" },
   { label: "Process", id: "process" },
   { label: "Contact", id: "contact" }
@@ -19,54 +23,49 @@ const navItems = [
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [isPinned, setIsPinned] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
 
   useEffect(() => {
-    const handleScroll = () => {
-      const windowHeight = window.innerHeight;
-      const scrollY = window.scrollY;
-      const threshold = windowHeight - 80;
+    let ticking = false;
 
-      // Use a 40px hysteresis buffer to prevent layout-induced scroll pinning feedback loops
-      setIsPinned((prev) => {
-        if (prev) {
-          return scrollY >= threshold - 40;
-        } else {
-          return scrollY >= threshold;
-        }
-      });
-
-      const isScrolled = scrollY > windowHeight + 20;
-      setScrolled((prev) => {
-        if (prev !== isScrolled) return isScrolled;
-        return prev;
-      });
-
-      // Simple active section detection based on page scroll (optimized for render checks)
-      const scrollPosition = scrollY + 200;
-      let currentSection = "home";
-      for (const item of navItems) {
-        const el = document.getElementById(item.id);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            currentSection = item.id;
-            break;
-          }
-        }
+    const onScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          setIsScrolled(window.scrollY > 40);
+          ticking = false;
+        });
+        ticking = true;
       }
-      setActiveSection((prev) => {
-        if (prev !== currentSection) return currentSection;
-        return prev;
-      });
     };
 
-    window.addEventListener("scroll", handleScroll);
-    handleScroll(); // Set initial state
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    // High-performance IntersectionObserver for active section highlighting
+    const observerOptions = {
+      root: null,
+      rootMargin: "-20% 0px -60% 0px",
+      threshold: 0,
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setActiveSection(entry.target.id);
+        }
+      });
+    }, observerOptions);
+
+    navItems.forEach((item) => {
+      const el = document.getElementById(item.id);
+      if (el) observer.observe(el);
+    });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
   }, []);
 
   const scrollTo = (id: string) => {
@@ -79,91 +78,88 @@ export function Navbar() {
 
   return (
     <>
-      <header 
-        className={`left-0 right-0 z-40 transition-all duration-305 ${
-          isPinned
-            ? scrolled
-              ? "fixed top-0 py-3 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md border-b border-slate-200/50 dark:border-slate-800/50 shadow-md"
-              : "fixed top-0 py-5 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200/50 dark:border-slate-800/50 shadow-sm"
-            : "absolute top-0 py-5 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/50 dark:border-slate-800/50"
+      <header
+        className={`sticky top-0 left-0 right-0 z-50 transition-[padding,background-color,border-color,box-shadow] duration-300 ${
+          isScrolled
+            ? "py-3 bg-white/85 backdrop-blur-md border-b border-[#061e43]/10 shadow-xs"
+            : "py-5 bg-transparent border-b border-transparent"
         }`}
-        style={{
-          transform: isPinned ? "translateY(0)" : "translateY(-100%)"
-        }}
       >
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-          {/* Logo */}
-          <div
+        <div className="w-full max-w-[96%] xl:max-w-[1536px] 2xl:max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-4">
+          {/* Logo Brand Mark */}
+          <button
             onClick={() => scrollTo("home")}
-            className="flex items-center gap-2.5 cursor-pointer group"
+            className="flex items-center gap-2.5 xl:gap-3 cursor-pointer group text-left focus:outline-none shrink-0"
+            aria-label="Matt Engineering Solutions Home"
           >
-            <div 
-              id="navbar-logo-target" 
-              className="w-10 h-10 relative group-hover:scale-105 transition-transform overflow-hidden flex items-center justify-center transition-opacity duration-300"
-              style={{ opacity: isPinned ? 1 : 0 }}
-            >
+            <div className="w-10 h-10 xl:w-11 xl:h-11 relative rounded-xl bg-white/90 border border-[#061e43]/15 p-1.5 shadow-xs group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
               <Image
-                src="/logo.png"
+                src="/Matt_logo.png"
                 alt="Matt Engineering Solutions"
-                fill
-                sizes="40px"
-                className="object-contain animate-[pulse_3s_infinite_alternate]"
+                width={32}
+                height={32}
+                priority
+                className="object-contain"
               />
             </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-sm leading-tight text-slate-900 dark:text-white">
+            <div className="flex flex-col justify-center">
+              <span className="font-extrabold text-base xl:text-lg tracking-tight leading-none text-[#061e43]">
                 MATT
               </span>
-              <span className="text-[10px] tracking-wider text-slate-500 dark:text-cyan-400 font-semibold uppercase leading-none">
+              <span className="text-[10px] xl:text-[11px] tracking-wider text-[#061e43]/70 font-semibold uppercase leading-none mt-1">
                 Engineering Solutions
               </span>
             </div>
-          </div>
+          </button>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1.5 bg-slate-100/50 dark:bg-slate-900/40 border border-slate-200/50 dark:border-slate-800/40 px-2 py-1.5 rounded-full backdrop-blur-sm">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollTo(item.id)}
-                className={`relative px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-colors cursor-pointer focus:outline-none ${
-                  activeSection === item.id
-                    ? "text-white"
-                    : "text-slate-650 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                {activeSection === item.id && (
-                  <motion.span
-                    layoutId="activeNavTab"
-                    className="absolute inset-0 bg-blue-600 dark:bg-cyan-500 rounded-full -z-10 shadow-[0_2px_10px_rgba(37,99,235,0.3)] dark:shadow-[0_2px_10px_rgba(6,182,212,0.3)]"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
-                {item.label}
-              </button>
-            ))}
+          {/* Desktop Navigation Pill */}
+          <nav className="hidden xl:flex items-center gap-0.5 xl:gap-1 2xl:gap-1.5 bg-white/85 border border-[#061e43]/10 px-1.5 py-1 xl:px-2.5 xl:py-1.5 rounded-full backdrop-blur-md shadow-xs">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => scrollTo(item.id)}
+                  className={`relative inline-flex items-center justify-center whitespace-nowrap px-2.5 xl:px-3 2xl:px-3.5 py-1.5 xl:py-2 rounded-full text-xs xl:text-[13px] 2xl:text-sm font-semibold tracking-normal leading-none transition-colors cursor-pointer focus:outline-none shrink-0 ${
+                    isActive
+                      ? "text-white"
+                      : "text-[#061e43]/75 hover:text-[#061e43] hover:bg-slate-100/60"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeNavTab"
+                      className="absolute inset-0 bg-[#061e43] rounded-full -z-10 shadow-xs"
+                      transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                    />
+                  )}
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
           </nav>
 
-          {/* CTAs */}
-          <div className="hidden md:flex items-center gap-4">
+          {/* Right Action Area */}
+          <div className="hidden xl:flex items-center gap-2.5 xl:gap-3 shrink-0">
             <ThemeToggle />
             <Magnetic>
               <button
                 onClick={() => scrollTo("contact")}
-                className="px-5 py-2 text-xs font-bold bg-slate-950 dark:bg-white text-white dark:text-slate-950 rounded-full border border-slate-900 dark:border-slate-200 hover:bg-slate-900 dark:hover:bg-slate-100 transition-all shadow-md hover:shadow-lg cursor-pointer"
+                className="inline-flex items-center justify-center whitespace-nowrap px-5 xl:px-6 py-2 xl:py-2.5 text-xs xl:text-sm font-bold bg-[#061e43] text-white rounded-full border border-[#061e43] hover:bg-[#061e43]/90 transition-all shadow-xs hover:shadow-md cursor-pointer hover:scale-105 active:scale-95 leading-none shrink-0"
               >
-                Let&apos;s Talk
+                Let&apos;s Build
               </button>
             </Magnetic>
           </div>
 
-          {/* Mobile Menu Trigger */}
-          <div className="flex md:hidden items-center gap-3">
+          {/* Mobile & Tablet Menu Trigger */}
+          <div className="flex xl:hidden items-center gap-2">
             <ThemeToggle />
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white cursor-pointer"
-              aria-label="Toggle mobile menu"
+              className="p-2.5 rounded-xl bg-white border border-[#061e43]/15 text-[#061e43] cursor-pointer shadow-xs active:scale-95 transition-transform"
+              aria-label="Toggle navigation menu"
+              aria-expanded={isOpen}
             >
               <Icon name={isOpen ? "X" : "Menu"} className="w-5 h-5" />
             </button>
@@ -171,25 +167,25 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Drawer */}
+      {/* Mobile & Tablet Drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 top-[70px] z-30 bg-white dark:bg-slate-950 px-6 py-8 border-t border-slate-200 dark:border-slate-800 flex flex-col md:hidden justify-between"
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 top-[64px] sm:top-[72px] z-40 bg-white/95 backdrop-blur-xl px-4 sm:px-6 py-5 sm:py-6 border-b border-[#061e43]/15 shadow-xl flex flex-col xl:hidden text-[#061e43] max-h-[calc(100vh-68px)] overflow-y-auto overscroll-contain"
           >
-            <nav className="flex flex-col gap-4">
+            <nav className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
               {navItems.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => scrollTo(item.id)}
-                  className={`text-left text-lg font-bold py-2 border-b border-slate-100 dark:border-slate-900 transition-colors cursor-pointer ${
+                  className={`text-left text-base font-bold py-2.5 px-3 rounded-lg transition-colors cursor-pointer ${
                     activeSection === item.id
-                      ? "text-blue-600 dark:text-cyan-400"
-                      : "text-slate-600 dark:text-slate-400"
+                      ? "bg-[#061e43] text-white"
+                      : "text-[#061e43]/75 hover:bg-slate-100"
                   }`}
                 >
                   {item.label}
@@ -197,12 +193,12 @@ export function Navbar() {
               ))}
             </nav>
 
-            <div className="mt-8 flex flex-col gap-4">
+            <div className="mt-6 pt-4 border-t border-[#061e43]/10">
               <button
                 onClick={() => scrollTo("contact")}
-                className="w-full py-3.5 text-center font-bold bg-blue-600 text-white rounded-xl shadow-lg shadow-blue-500/20 cursor-pointer"
+                className="w-full py-3 text-center font-bold bg-[#061e43] text-white rounded-xl shadow-md cursor-pointer"
               >
-                Let&apos;s Talk
+                Start a Project
               </button>
             </div>
           </motion.div>

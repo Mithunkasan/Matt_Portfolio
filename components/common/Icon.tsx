@@ -1,6 +1,106 @@
 import React from "react";
-import * as LucideIcons from "lucide-react";
-import { LucideProps } from "lucide-react";
+import {
+  Globe,
+  Cpu,
+  Shield,
+  ShoppingCart,
+  Zap,
+  Cloud,
+  Palette,
+  Settings,
+  Link2,
+  Database,
+  LayoutDashboard,
+  Users,
+  Briefcase,
+  MousePointer,
+  CheckCircle,
+  CheckCircle2,
+  MapPin,
+  Sparkles,
+  Target,
+  ShieldCheck,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronUp,
+  ChevronDown,
+  ChevronRight,
+  ChevronLeft,
+  Menu,
+  X,
+  Phone,
+  Mail,
+  Terminal,
+  Layers,
+  Check,
+  Activity,
+  TrendingUp,
+  BrainCircuit,
+  Maximize2,
+  HelpCircle,
+  Wifi,
+  Bot,
+  Radio,
+  Boxes,
+  Compass,
+  Copy,
+  Clock,
+  Play,
+  Pause,
+  Navigation,
+  type LucideProps,
+} from "lucide-react";
+
+const iconMap: Record<string, React.ComponentType<LucideProps>> = {
+  Globe,
+  Cpu,
+  Shield,
+  ShoppingCart,
+  Zap,
+  Cloud,
+  Palette,
+  Settings,
+  Link2,
+  Database,
+  LayoutDashboard,
+  Users,
+  Briefcase,
+  MousePointer,
+  CheckCircle,
+  CheckCircle2,
+  MapPin,
+  Sparkles,
+  Target,
+  ShieldCheck,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronUp,
+  ChevronDown,
+  ChevronRight,
+  ChevronLeft,
+  Menu,
+  X,
+  Phone,
+  Mail,
+  Terminal,
+  Layers,
+  Check,
+  Activity,
+  TrendingUp,
+  BrainCircuit,
+  Maximize2,
+  HelpCircle,
+  Wifi,
+  Bot,
+  Radio,
+  Boxes,
+  Compass,
+  Copy,
+  Clock,
+  Play,
+  Pause,
+  Navigation,
+};
 
 interface IconProps {
   name: string;
@@ -9,12 +109,6 @@ interface IconProps {
 }
 
 export function Icon({ name, className, size }: IconProps) {
-  // Map string names to Lucide icons
-  const LucideIcon = (LucideIcons as unknown as Record<string, React.ComponentType<LucideProps>>)[name];
-
-  if (!LucideIcon) {
-    return <LucideIcons.HelpCircle className={className} size={size} />;
-  }
-
-  return <LucideIcon className={className} size={size} />;
+  const Component = iconMap[name] || HelpCircle;
+  return <Component className={className} size={size} />;
 }

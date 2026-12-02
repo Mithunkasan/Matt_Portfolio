@@ -25,16 +25,16 @@ export function SectionLayout({
   ...props
 }: SectionLayoutProps) {
   const bgClasses = {
-    light: "bg-slate-50 dark:bg-slate-900",
-    dark: "bg-slate-900 text-white",
-    default: "bg-background",
+    light: "bg-[#fafcfd]",
+    dark: "bg-[#061e43] text-[#fafcfd]",
+    default: "bg-[#fafcfd] text-[#061e43]",
   };
 
   return (
     <section
       id={id}
       className={cn(
-        "py-24 transition-colors duration-300 relative z-10 overflow-hidden",
+        "py-24 transition-colors duration-300 relative z-10 overflow-hidden text-[#061e43]",
         bgClasses[background],
         className
       )}
@@ -42,24 +42,24 @@ export function SectionLayout({
     >
       <div className="max-w-7xl mx-auto px-6">
         {(tag || title || description) && (
-          <div className="text-center space-y-4 mb-16 max-w-2xl mx-auto">
+          <div className="text-center space-y-3 mb-12 max-w-2xl mx-auto">
             {tag && (
               <FadeIn direction="up">
-                <span className="text-xs uppercase tracking-widest font-black text-blue-650 dark:text-cyan-400">
+                <span className="inline-block text-[11px] uppercase tracking-wider font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
                   {tag}
                 </span>
               </FadeIn>
             )}
             {title && (
               <FadeIn direction="up" delay={0.1}>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#061e43] tracking-tight">
                   {title}
                 </h2>
               </FadeIn>
             )}
             {description && (
               <FadeIn direction="up" delay={0.2}>
-                <p className="text-sm text-slate-655 dark:text-slate-400">
+                <p className="text-xs sm:text-sm text-[#061e43]/75 leading-relaxed">
                   {description}
                 </p>
               </FadeIn>

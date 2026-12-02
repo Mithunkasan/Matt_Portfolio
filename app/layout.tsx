@@ -1,21 +1,9 @@
 import type { Metadata } from "next";
-import { Dancing_Script, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { ScrollProgress } from "@/components/common/ScrollProgress";
 import { CustomCursor } from "@/components/common/CustomCursor";
 import { StructuredData } from "@/components/common/StructuredData";
-
-const dancingScript = Dancing_Script({
-  variable: "--font-cursive",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Matt Engineering Solutions | Global Custom Software Development Company",
@@ -62,12 +50,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full scroll-smooth" suppressHydrationWarning>
-      <body className={`${dancingScript.variable} ${geistMono.variable} min-h-full flex flex-col font-sans text-slate-800 dark:text-slate-200 transition-colors duration-300`}>
+    <html
+      lang="en"
+      className="h-full scroll-smooth"
+      suppressHydrationWarning
+      style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif' }}
+    >
+      <body
+        className="min-h-full flex flex-col font-sans text-[#061e43] bg-[#fafcfd] antialiased selection:bg-[#061e43] selection:text-white"
+        style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif' }}
+      >
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
-          forcedTheme="dark"
+          defaultTheme="light"
+          forcedTheme="light"
           disableTransitionOnChange
         >
           <ScrollProgress />
