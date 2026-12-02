@@ -1,87 +1,59 @@
 "use client";
 
 import React, { useState } from "react";
-import dynamic from "next/dynamic";
-import { officesData } from "@/data/portfolioData";
-import { OfficeCard } from "../cards/OfficeCard";
 import { FadeIn } from "../animations/FadeIn";
-
-// Dynamically import Leaflet Map component with SSR disabled to prevent Node window reference crashes
-const InteractiveMap = dynamic(() => import("../common/InteractiveMap"), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-full min-h-[350px] sm:min-h-[450px] rounded-2xl bg-slate-900/30 border border-slate-800/80 animate-pulse flex items-center justify-center text-slate-400 text-xs">
-      Loading interactive global map...
-    </div>
-  )
-});
+import InteractiveMap, {
+  OfficeLocation,
+  officeLocationsList,
+} from "../common/InteractiveMap";
+import { OfficeLocationShowcase } from "./OfficeLocationShowcase";
 
 export function GlobalPresence() {
-  const [hoveredLocation, setHoveredLocation] = useState<string | null>(null);
+  const [activeLocation, setActiveLocation] = useState<OfficeLocation>(
+    officeLocationsList[0]
+  );
 
   return (
     <section
       id="presence"
-      className="py-24 bg-slate-950 border-b border-slate-900 transition-colors duration-300 relative z-10 overflow-hidden"
+      className="py-20 sm:py-24 bg-[#fafcfd] text-[#061e43] border-b border-[#061e43]/10 relative z-10 overflow-hidden"
     >
-      {/* Background Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/5 blur-[150px] rounded-full pointer-events-none" />
+      {/* Background Ambient Glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#061e43]/5 blur-[150px] rounded-full pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6">
-        
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         {/* Header Block */}
-        <div className="text-center space-y-4 mb-16">
+        <div className="text-center space-y-3 max-w-3xl mx-auto mb-10 sm:mb-12">
           <FadeIn direction="up">
-            <span className="text-xs uppercase tracking-widest font-black text-cyan-400">
-              Global Presence
-            </span>
-          </FadeIn>
-          <FadeIn direction="up" delay={0.1}>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-              Our Networks & Global Footprint
+            <h2 className="text-2xl sm:text-3xl lg:text-[2rem] font-bold text-[#061e43] tracking-tight">
+              Worldwide Reach, Local Engineering Presence
             </h2>
           </FadeIn>
           <FadeIn direction="up" delay={0.2}>
-            <p className="text-sm text-slate-400 max-w-xl mx-auto">
-              Delivering high-availability corporate systems and custom websites for clients and offices scattered worldwide.
+            <p className="text-xs sm:text-sm text-[#061e43]/75 leading-relaxed font-normal max-w-2xl mx-auto">
+              Delivering high-availability corporate systems, cloud infrastructure, and custom software architectures for partners scattered across 5 international territories.
             </p>
           </FadeIn>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          {/* Left Column: Interactive Real-World Map */}
-          <div className="lg:col-span-7 relative bg-slate-900/20 border border-slate-800/40 rounded-2xl p-2 shadow-xl backdrop-blur-sm min-h-[380px] sm:min-h-[480px] overflow-hidden flex items-stretch">
-            <InteractiveMap onHoverLocation={setHoveredLocation} hoveredLocation={hoveredLocation} />
+        {/* 2-Column Responsive Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Left Column: Common Google Map with Clear Telemetry */}
+          <div className="lg:col-span-7 bg-white/90 border border-[#061e43]/15 rounded-3xl p-2.5 sm:p-3 shadow-md backdrop-blur-md flex flex-col min-h-[340px] sm:min-h-[420px] lg:min-h-[500px]">
+            <InteractiveMap
+              selectedLocationId={activeLocation.id}
+              onSelectLocation={setActiveLocation}
+            />
           </div>
 
-          {/* Right Column: Dynamic Office Listing */}
-          <div className="lg:col-span-5 space-y-6">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">
-              Physical & Campus Offices
-            </h3>
-            <div className="space-y-4 max-h-[480px] overflow-y-auto pr-2 custom-scrollbar">
-              {officesData.map((office, idx) => {
-                const officeKey = office.title.split(" ")[0]; // India, UAE, Libya, Finland, United
-                const isHovered = hoveredLocation === officeKey || 
-                  (hoveredLocation === "United Kingdom" && officeKey === "United");
-
-                return (
-                  <div
-                    key={office.title}
-                    className={`transition-all duration-350 ${
-                      isHovered ? "scale-[1.02] shadow-2xl border-cyan-500/20" : ""
-                    }`}
-                  >
-                    <OfficeCard office={office} index={idx} />
-                  </div>
-                );
-              })}
-            </div>
+          {/* Right Column: Smooth Animated Location Showcase & Interactive Controls */}
+          <div className="lg:col-span-5 bg-white/60 border border-[#061e43]/15 rounded-3xl p-4 sm:p-5 shadow-md backdrop-blur-md flex flex-col justify-between">
+            <OfficeLocationShowcase
+              activeLocation={activeLocation}
+              onSelectLocation={setActiveLocation}
+            />
           </div>
-
         </div>
-
       </div>
     </section>
   );

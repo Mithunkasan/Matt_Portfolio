@@ -1,14 +1,45 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { testimonialsData } from "@/data/portfolioData";
 import { FadeIn } from "../animations/FadeIn";
 import { GlassCard } from "../cards/GlassCard";
 import { Icon } from "../common/Icon";
+import { cn } from "@/lib/utils";
 
 export function Testimonials() {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "center", skipSnaps: false });
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    loop: true,
+    align: "start",
+    skipSnaps: false,
+  });
+
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on("select", onSelect);
+    emblaApi.on("reInit", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+      emblaApi.off("reInit", onSelect);
+    };
+  }, [emblaApi, onSelect]);
+
+  const scrollTo = useCallback(
+    (index: number) => {
+      if (emblaApi) emblaApi.scrollTo(index);
+    },
+    [emblaApi]
+  );
 
   const scrollPrev = useCallback(() => {
     if (emblaApi) emblaApi.scrollPrev();
@@ -18,88 +49,104 @@ export function Testimonials() {
     if (emblaApi) emblaApi.scrollNext();
   }, [emblaApi]);
 
+  // Gentle autoplay with pause on hover
+  useEffect(() => {
+    if (!emblaApi || isHovered) return;
+    const interval = setInterval(() => {
+      emblaApi.scrollNext();
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [emblaApi, isHovered]);
+
   return (
     <section
       id="testimonials"
-      className="py-24 bg-background border-b border-slate-200 dark:border-slate-800/60 transition-colors duration-300 relative z-10 overflow-hidden"
+      className="py-14 sm:py-18 lg:py-20 bg-[#fafcfd] text-[#061e43] border-b border-[#061e43]/10 relative z-10 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-6">
-        
         {/* Header Block */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-          <div className="space-y-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
+          <div className="space-y-3 max-w-2xl">
             <FadeIn direction="up">
-              <span className="text-xs uppercase tracking-widest font-black text-blue-650 dark:text-cyan-400">
-                Endorsements
-              </span>
-            </FadeIn>
-            <FadeIn direction="up" delay={0.1}>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                What Our Clients Say
+              <h2 className="text-2xl sm:text-3xl lg:text-[2rem] font-bold text-[#061e43] tracking-tight">
+                Trusted by Partners Across Continents
               </h2>
             </FadeIn>
             <FadeIn direction="up" delay={0.2}>
-              <p className="text-sm text-slate-655 dark:text-slate-400 max-w-lg">
-                Delivering software that transforms business operations globally. Hear reviews directly from our active international partners.
+              <p className="text-xs sm:text-sm text-[#061e43]/75 leading-relaxed font-normal">
+                Hear directly from the technology leaders and founders who rely on Matt Engineering Solutions for production development.
               </p>
             </FadeIn>
           </div>
 
           {/* Navigation Buttons */}
-          <FadeIn direction="left" className="flex items-center gap-2">
+          <FadeIn direction="left" className="flex items-center gap-2.5 shrink-0">
             <button
               onClick={scrollPrev}
-              className="p-2.5 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-950 dark:text-white hover:bg-slate-105 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer focus:outline-none"
-              aria-label="Previous slide"
+              className="p-3 rounded-full border border-[#061e43]/20 bg-white text-[#061e43] hover:bg-[#061e43] hover:text-white transition-all shadow-xs cursor-pointer focus:outline-none active:scale-95"
+              aria-label="Previous testimonial"
             >
-              <Icon name="Globe" className="w-4 h-4 rotate-180" />
+              <Icon name="ArrowRight" className="w-4 h-4 rotate-180" />
             </button>
             <button
               onClick={scrollNext}
-              className="p-2.5 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-955 dark:text-white hover:bg-slate-105 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer focus:outline-none"
-              aria-label="Next slide"
+              className="p-3 rounded-full border border-[#061e43]/20 bg-white text-[#061e43] hover:bg-[#061e43] hover:text-white transition-all shadow-xs cursor-pointer focus:outline-none active:scale-95"
+              aria-label="Next testimonial"
             >
               <Icon name="ArrowRight" className="w-4 h-4" />
             </button>
           </FadeIn>
         </div>
 
-        {/* Embla Carousel Viewport */}
-        <div className="overflow-hidden cursor-grab active:cursor-grabbing" ref={emblaRef}>
-          <div className="flex gap-6">
+        {/* Carousel Viewport - Clean responsive multi-column layout with zero content clipping */}
+        <div
+          className="overflow-hidden cursor-grab active:cursor-grabbing -mx-3"
+          ref={emblaRef}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          <div className="flex">
             {testimonialsData.map((test, idx) => (
-              <div key={idx} className="flex-none w-full sm:w-[500px] md:w-[600px] p-2">
+              <div
+                key={idx}
+                className="flex-[0_0_100%] sm:flex-[0_0_50%] lg:flex-[0_0_33.333333%] min-w-0 px-3"
+              >
                 <GlassCard
                   glow
-                  glowColor="cyan"
-                  className="p-8 h-full bg-slate-50/50 dark:bg-slate-900/20 border-slate-200/50 dark:border-slate-800/40 relative flex flex-col justify-between"
+                  glowColor="default"
+                  className="p-6 sm:p-7 h-full bg-white/95 border-[#061e43]/15 shadow-xs hover:shadow-md relative flex flex-col justify-between"
                 >
                   <div>
-                    {/* Stars */}
-                    <div className="flex gap-1.5 text-amber-500 mb-6">
-                      {Array.from({ length: test.rating }).map((_, i) => (
-                        <Icon key={i} name="Sparkles" className="w-4 h-4 fill-amber-500" />
-                      ))}
+                    {/* 5-Star Rating & Badge */}
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex gap-1 text-amber-500">
+                        {Array.from({ length: test.rating }).map((_, i) => (
+                          <span key={i} className="text-base">★</span>
+                        ))}
+                      </div>
+                      <span className="text-[10px] font-sans font-bold uppercase tracking-wider bg-[#061e43]/5 px-2.5 py-0.5 rounded-full text-[#061e43]/70 border border-[#061e43]/10">
+                        Verified
+                      </span>
                     </div>
 
-                    <p className="text-base text-slate-700 dark:text-slate-200 italic leading-relaxed">
+                    <p className="text-sm sm:text-[15px] text-[#061e43] leading-relaxed font-medium">
                       &ldquo;{test.content}&rdquo;
                     </p>
                   </div>
 
-                  <div className="mt-8 pt-6 border-t border-slate-200/50 dark:border-slate-800/50 flex justify-between items-center">
-                    <div>
-                      <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                  <div className="mt-6 pt-4 border-t border-[#061e43]/10 flex justify-between items-center gap-2">
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-bold text-[#061e43] truncate">
                         {test.name}
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-450 mt-0.5">
+                      <p className="text-xs text-[#061e43]/70 mt-0.5 font-medium truncate">
                         {test.role}, <span className="font-semibold">{test.company}</span>
                       </p>
                     </div>
 
                     {/* Country tag */}
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-600 dark:text-slate-400 border border-slate-200/50 dark:border-slate-800/50 flex items-center gap-1">
-                      <Icon name="MapPin" className="w-2.5 h-2.5 text-blue-600 dark:text-cyan-400" />
+                    <span className="shrink-0 text-[10px] font-sans font-bold uppercase tracking-wider bg-[#061e43]/5 px-2.5 py-1 rounded-full text-[#061e43] border border-[#061e43]/10 flex items-center gap-1.5">
+                      <Icon name="MapPin" className="w-3 h-3 text-[#2e5994]" />
                       {test.country}
                     </span>
                   </div>
@@ -109,7 +156,36 @@ export function Testimonials() {
           </div>
         </div>
 
+        {/* Carousel Pagination & Indicator */}
+        <div className="flex items-center justify-between mt-8 pt-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-sans text-[#061e43]/70 font-semibold">
+              {String(selectedIndex + 1).padStart(2, "0")} / {String(testimonialsData.length).padStart(2, "0")}
+            </span>
+            <span className="text-[#061e43]/30 text-xs">·</span>
+            <span className="text-xs font-sans text-[#061e43]/60 hidden sm:inline">
+              Verified International Client Reviews
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {testimonialsData.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => scrollTo(idx)}
+                className={cn(
+                  "h-1.5 rounded-full transition-all duration-200 cursor-pointer",
+                  selectedIndex === idx
+                    ? "w-6 bg-[#061e43]"
+                    : "w-2 bg-[#061e43]/20 hover:bg-[#061e43]/40"
+                )}
+                aria-label={`Go to slide ${idx + 1}`}
+              />
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
 }
+

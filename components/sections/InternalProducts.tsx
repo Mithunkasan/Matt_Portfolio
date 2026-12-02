@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { officialWebsites, internalProducts } from "@/data/portfolioData";
 import { ProductCard } from "../cards/ProductCard";
 import { FadeIn } from "../animations/FadeIn";
+import { StackRevealCard } from "../animations/CardAnimations";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function InternalProducts() {
@@ -12,58 +13,52 @@ export function InternalProducts() {
   return (
     <section
       id="products"
-      className="py-24 bg-slate-950 border-b border-slate-900 transition-colors duration-300 relative z-10"
+      className="py-24 bg-[#fafcfd] text-[#061e43] border-b border-[#061e43]/10 relative z-10"
     >
       <div className="max-w-7xl mx-auto px-6">
-        
         {/* Header Block */}
-        <div className="text-center space-y-4 mb-12">
+        <div className="text-center space-y-4 max-w-3xl mx-auto mb-12">
           <FadeIn direction="up">
-            <span className="text-xs uppercase tracking-widest font-black text-cyan-400">
-              Our Products & Properties
-            </span>
-          </FadeIn>
-          <FadeIn direction="up" delay={0.1}>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-              Enterprise Ecosystem Solutions
+            <h2 className="text-2xl sm:text-3xl lg:text-[2rem] font-bold text-[#061e43] tracking-tight">
+              Enterprise Ecosystem & SaaS Platforms
             </h2>
           </FadeIn>
           <FadeIn direction="up" delay={0.2}>
-            <p className="text-sm text-slate-400 max-w-xl mx-auto">
-              Showcasing proprietary SaaS applications and secondary web properties developed and maintained by Matt Engineering Solutions.
+            <p className="text-xs sm:text-sm text-[#061e43]/75 leading-relaxed font-normal max-w-2xl mx-auto">
+              Showcasing proprietary SaaS applications and secondary web properties developed, maintained, and operated globally by Matt Engineering Solutions.
             </p>
           </FadeIn>
         </div>
 
         {/* Tab Toggle */}
         <div className="flex justify-center mb-10">
-          <div className="bg-slate-900/60 border border-slate-800/40 p-1 rounded-xl flex gap-1 backdrop-blur-sm">
+          <div className="bg-white border border-[#061e43]/15 p-1.5 rounded-2xl flex flex-wrap justify-center gap-1.5 backdrop-blur-md shadow-2xs">
             <button
               onClick={() => setActiveTab("products")}
-              className={`relative px-6 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer focus:outline-none ${
-                activeTab === "products" ? "text-white" : "text-slate-450 hover:text-white"
+              className={`relative px-4 sm:px-6 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer focus:outline-none ${
+                activeTab === "products" ? "text-white" : "text-[#061e43]/70 hover:text-[#061e43]"
               }`}
             >
               {activeTab === "products" && (
                 <motion.span
                   layoutId="productTabBg"
-                  className="absolute inset-0 bg-cyan-500 rounded-lg -z-10 shadow-md"
-                  transition={{ type: "spring", stiffness: 350, damping: 25 }}
+                  className="absolute inset-0 bg-[#061e43] rounded-xl -z-10 shadow-xs"
+                  transition={{ type: "spring", stiffness: 350, damping: 28 }}
                 />
               )}
               Internal SaaS Applications
             </button>
             <button
               onClick={() => setActiveTab("websites")}
-              className={`relative px-6 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer focus:outline-none ${
-                activeTab === "websites" ? "text-white" : "text-slate-450 hover:text-white"
+              className={`relative px-4 sm:px-6 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer focus:outline-none ${
+                activeTab === "websites" ? "text-white" : "text-[#061e43]/70 hover:text-[#061e43]"
               }`}
             >
               {activeTab === "websites" && (
                 <motion.span
                   layoutId="productTabBg"
-                  className="absolute inset-0 bg-cyan-500 rounded-lg -z-10 shadow-md"
-                  transition={{ type: "spring", stiffness: 350, damping: 25 }}
+                  className="absolute inset-0 bg-[#061e43] rounded-xl -z-10 shadow-xs"
+                  transition={{ type: "spring", stiffness: 350, damping: 28 }}
                 />
               )}
               Official Websites Portfolio
@@ -71,54 +66,25 @@ export function InternalProducts() {
           </div>
         </div>
 
-        {/* Dynamic Display Panel with Premium AnimatePresence & layout transitions */}
-        <motion.div 
-          layout 
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto min-h-[400px]"
+        {/* Dynamic Display Grid — Smooth Card Reveal & Stacking */}
+        <motion.div
+          layout
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto"
         >
           <AnimatePresence mode="popLayout">
-            {activeTab === "products" ? (
-              internalProducts.map((prod, idx) => (
-                <motion.div
-                  layout
-                  initial={{ opacity: 0, y: 30, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -30, scale: 0.96 }}
-                  transition={{ 
-                    type: "spring", 
-                    stiffness: 260, 
-                    damping: 25, 
-                    delay: idx * 0.04 
-                  }}
-                  key={prod.title}
-                  className="h-full"
-                >
-                  <ProductCard item={prod} index={idx} type="product" />
-                </motion.div>
-              ))
-            ) : (
-              officialWebsites.map((web, idx) => (
-                <motion.div
-                  layout
-                  initial={{ opacity: 0, y: 30, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -30, scale: 0.96 }}
-                  transition={{ 
-                    type: "spring", 
-                    stiffness: 260, 
-                    damping: 25, 
-                    delay: idx * 0.04 
-                  }}
-                  key={web.title}
-                  className="h-full"
-                >
-                  <ProductCard item={web} index={idx} type="website" />
-                </motion.div>
-              ))
-            )}
+            {activeTab === "products"
+              ? internalProducts.map((prod, idx) => (
+                  <StackRevealCard key={prod.title} index={idx} className="h-full">
+                    <ProductCard item={prod} index={idx} type="product" />
+                  </StackRevealCard>
+                ))
+              : officialWebsites.map((web, idx) => (
+                  <StackRevealCard key={web.title} index={idx} className="h-full">
+                    <ProductCard item={web} index={idx} type="website" />
+                  </StackRevealCard>
+                ))}
           </AnimatePresence>
         </motion.div>
-
       </div>
     </section>
   );

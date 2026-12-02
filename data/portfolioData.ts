@@ -141,6 +141,15 @@ export const techStackData = {
 
 export const projectsData: Project[] = [
   {
+    title: "Matt Digital Marketing (DMM)",
+    country: "Global",
+    category: "AI-Powered Digital Marketing Platform",
+    website: "https://www.mattengineeringsolutions.com/",
+    description: "An intelligent digital marketing platform developed by Matt AI Solutions helping businesses plan, organize, execute, and optimize marketing through AI-powered 30-day strategy generation and centralized campaign management.",
+    technologies: ["React.js", "Next.js", "Node.js", "Express.js", "PostgreSQL"],
+    image: "marketing"
+  },
+  {
     title: "Nanjil Varankal",
     country: "India",
     category: "Matrimony Platform",
@@ -184,6 +193,51 @@ export const projectsData: Project[] = [
     description: "Professional journal publication platform designed for academic publishing, manuscript submission, reviewer workflows, and issue archiving.",
     technologies: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "Prisma"],
     image: "journal"
+  },
+  {
+    title: "VLSI Verilog Testbench System",
+    country: "Global",
+    category: "AI & Hardware Verification",
+    website: "#contact",
+    description: "AI-accelerated hardware verification platform that automates testbench generation, simulation stimulus synthesis, and coverage closure for Verilog RTL circuits.",
+    technologies: ["Verilog", "Python", "Deep Learning", "EDA Tooling", "FPGA"],
+    image: "/VLSI_img.jpeg"
+  },
+  {
+    title: "Brain Tumor AI Diagnostic System",
+    country: "Global",
+    category: "Medical AI & Computer Vision",
+    website: "#contact",
+    description: "Deep learning computer vision system utilizing convolutional neural networks (CNNs) for automated detection, segmentation, and classification of brain tumors from MRI scans.",
+    technologies: ["PyTorch", "CNN", "ResNet", "MRI Segmentation", "FastAPI"],
+    image: "/braintum_img.jpeg"
+  },
+  {
+    title: "AI Nutrient Calculator",
+    country: "Global",
+    category: "Computer Vision & Dietary Intelligence",
+    website: "#contact",
+    description: "Real-time dietary intelligence platform that analyzes meal photographs using computer vision and depth estimation to calculate macro and micronutrients instantly.",
+    technologies: ["Computer Vision", "YOLOv8", "TensorFlow", "FastAPI", "React"],
+    image: "/AI_nutrient.jpeg"
+  },
+  {
+    title: "Smart AI Backorder Prediction",
+    country: "Global",
+    category: "Predictive Analytics & Supply Chain",
+    website: "#contact",
+    description: "Enterprise machine learning model that analyzes historical supply chain signals, lead times, transit delays, and inventory fluctuations to forecast stockouts accurately.",
+    technologies: ["Python", "XGBoost", "LightGBM", "Scikit-Learn", "Time Series"],
+    image: "/smartback_pred.jpeg"
+  },
+  {
+    title: "E-Commerce Fraud Transaction Identification",
+    country: "Global",
+    category: "FinTech & Fraud Detection",
+    website: "#contact",
+    description: "Real-time fraud prevention engine identifying fraudulent payment behaviors and anomalous transaction patterns with ultra-low latency and minimal false positives.",
+    technologies: ["Python", "Isolation Forest", "Autoencoders", "Graph ML", "Kafka"],
+    image: "/ecom_fraud.jpeg"
   }
 ];
 

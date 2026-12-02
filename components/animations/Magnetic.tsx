@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 
 interface MagneticProps {
   children: React.ReactElement;
@@ -9,30 +9,36 @@ interface MagneticProps {
   strength?: number;
 }
 
-export function Magnetic({ children, range = 60, strength = 0.35 }: MagneticProps) {
+export function Magnetic({ children, strength = 0.3 }: MagneticProps) {
+  const shouldReduceMotion = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const springConfig = { damping: 15, stiffness: 150, mass: 0.1 };
+  const smoothX = useSpring(x, springConfig);
+  const smoothY = useSpring(y, springConfig);
+
+  if (shouldReduceMotion) {
+    return <div className="inline-block">{children}</div>;
+  }
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!ref.current) return;
-    const { clientX, clientY } = e;
-    const { left, top, width, height } = ref.current.getBoundingClientRect();
-    const centerX = left + width / 2;
-    const centerY = top + height / 2;
-    const distanceX = clientX - centerX;
-    const distanceY = clientY - centerY;
+    const rect = ref.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const distanceX = e.clientX - centerX;
+    const distanceY = e.clientY - centerY;
 
-    // Check if mouse is within range
-    const distance = Math.sqrt(distanceX * distanceX + distanceY * distanceY);
-    if (distance < range) {
-      setPosition({ x: distanceX * strength, y: distanceY * strength });
-    } else {
-      setPosition({ x: 0, y: 0 });
-    }
+    x.set(distanceX * strength);
+    y.set(distanceY * strength);
   };
 
   const handleMouseLeave = () => {
-    setPosition({ x: 0, y: 0 });
+    x.set(0);
+    y.set(0);
   };
 
   return (
@@ -40,9 +46,8 @@ export function Magnetic({ children, range = 60, strength = 0.35 }: MagneticProp
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      animate={{ x: position.x, y: position.y }}
-      transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.1 }}
-      className="inline-block"
+      style={{ x: smoothX, y: smoothY }}
+      className="inline-block will-change-transform"
     >
       {children}
     </motion.div>
