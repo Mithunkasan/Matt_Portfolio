@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
 import { companyDetails } from "@/data/portfolioData";
 import { FadeIn } from "../animations/FadeIn";
@@ -8,10 +8,29 @@ import { Icon } from "../common/Icon";
 import { GlassCard } from "../cards/GlassCard";
 import CountUp from "react-countup";
 import { useInView } from "react-intersection-observer";
+import { motion, MotionValue, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
-export function About() {
+interface AboutProps {
+  scrollYProgress?: MotionValue<number>;
+}
+
+export function About({ scrollYProgress: externalProgress }: AboutProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const shouldReduceMotion = useReducedMotion();
   const yearsExp = companyDetails.getYearsOfExperience();
+
+  const { scrollYProgress: localProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start 0.45", "start start"],
+  });
+
+  const progress = externalProgress ?? localProgress;
+
+  // Emerge from center during 0.04 -> 0.42, then remain fixed at scale 1 / opacity 1
+  const emergeScale = useTransform(progress, [0.04, 0.42], [0.42, 1]);
+  const emergeOpacity = useTransform(progress, [0.04, 0.18, 0.4], [0, 0.45, 1]);
+  const emergeRadius = useTransform(progress, [0.04, 0.38, 0.42], [36, 10, 0]);
 
   const stats = [
     { label: "Projects Delivered", value: 150, suffix: "+", icon: "CheckCircle" },
@@ -23,12 +42,27 @@ export function About() {
 
   return (
     <section
-      id="about"
-      className="py-24 bg-[#fafcfd] text-[#061e43] border-b border-[#061e43]/10 relative overflow-hidden z-10"
+      ref={sectionRef}
+      className={`py-24 lg:py-20 bg-[#fafcfd] text-[#061e43] border-b border-[#061e43]/10 relative overflow-hidden z-10 ${
+        shouldReduceMotion ? "" : "-mt-[100vh] lg:sticky lg:top-0 lg:min-h-screen lg:flex lg:items-center"
+      }`}
     >
-      <div className="absolute top-1/3 right-0 w-80 h-80 bg-blue-500/[0.03] blur-[140px] rounded-full pointer-events-none" />
+      <motion.div
+        style={
+          shouldReduceMotion
+            ? undefined
+            : {
+                scale: emergeScale,
+                opacity: emergeOpacity,
+                borderRadius: emergeRadius,
+                transformOrigin: "center center",
+              }
+        }
+        className="relative w-full will-change-transform"
+      >
+        <div className="absolute top-1/3 right-0 w-80 h-80 bg-blue-500/[0.03] blur-[140px] rounded-full pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Column: Mission & Senior Philosophy */}
           <div className="lg:col-span-5 space-y-6">
@@ -155,6 +189,7 @@ export function About() {
           ))}
         </div>
       </div>
+      </motion.div>
     </section>
   );
 }

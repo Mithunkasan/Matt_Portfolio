@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import { ThemeToggle } from "./ThemeToggle";
 import { Icon } from "./Icon";
@@ -10,14 +10,12 @@ import { motion, AnimatePresence } from "framer-motion";
 const navItems = [
   { label: "Home", id: "home" },
   { label: "About", id: "about" },
-  { label: "Services", id: "services" },
   { label: "Software", id: "software-development" },
   { label: "Research", id: "research-analytics" },
   { label: "Data Science", id: "data-science" },
   { label: "AI / ML", id: "ai-ml-team" },
   { label: "Hardware & IoT", id: "hardware-engineering" },
   { label: "Projects", id: "projects" },
-  { label: "Process", id: "process" },
   { label: "Contact", id: "contact" }
 ];
 
@@ -25,60 +23,73 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const headerRef = useRef<HTMLElement>(null);
+
+  const updateActiveSection = useCallback(() => {
+    setIsScrolled(window.scrollY > 40);
+
+    const scrollBottom = window.innerHeight + window.scrollY;
+    const docHeight = document.documentElement.scrollHeight;
+    if (scrollBottom >= docHeight - 40) {
+      const lastId = navItems[navItems.length - 1].id;
+      setActiveSection((prev) => (prev === lastId ? prev : lastId));
+      return;
+    }
+
+    const headerHeight = headerRef.current?.offsetHeight ?? 80;
+    const triggerY = headerHeight + 120;
+
+    let current = navItems[0].id;
+    for (const item of navItems) {
+      const el = document.getElementById(item.id);
+      if (el && el.getBoundingClientRect().top <= triggerY) {
+        current = item.id;
+      }
+    }
+
+    setActiveSection((prev) => (prev === current ? prev : current));
+  }, []);
 
   useEffect(() => {
-    let ticking = false;
+    let frameId: number | null = null;
 
-    const onScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          setIsScrolled(window.scrollY > 40);
-          ticking = false;
+    const handleScrollOrResize = () => {
+      if (frameId === null) {
+        frameId = requestAnimationFrame(() => {
+          updateActiveSection();
+          frameId = null;
         });
-        ticking = true;
       }
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-
-    // High-performance IntersectionObserver for active section highlighting
-    const observerOptions = {
-      root: null,
-      rootMargin: "-20% 0px -60% 0px",
-      threshold: 0,
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveSection(entry.target.id);
-        }
-      });
-    }, observerOptions);
-
-    navItems.forEach((item) => {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    });
+    window.addEventListener("scroll", handleScrollOrResize, { passive: true });
+    window.addEventListener("resize", handleScrollOrResize, { passive: true });
+    handleScrollOrResize();
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      observer.disconnect();
+      window.removeEventListener("scroll", handleScrollOrResize);
+      window.removeEventListener("resize", handleScrollOrResize);
+      if (frameId !== null) {
+        cancelAnimationFrame(frameId);
+      }
     };
-  }, []);
+  }, [updateActiveSection]);
 
   const scrollTo = (id: string) => {
     setIsOpen(false);
+    setActiveSection(id);
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      const headerHeight = headerRef.current?.offsetHeight ?? 72;
+      const targetTop = el.getBoundingClientRect().top + window.scrollY - headerHeight + 2;
+      window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
     }
   };
 
   return (
     <>
       <header
+        ref={headerRef}
         className={`sticky top-0 left-0 right-0 z-50 transition-[padding,background-color,border-color,box-shadow] duration-300 ${
           isScrolled
             ? "py-3 bg-white/85 backdrop-blur-md border-b border-[#061e43]/10 shadow-xs"

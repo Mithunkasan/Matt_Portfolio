@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
 import { companyDetails } from "@/data/portfolioData";
 import { FadeIn } from "../animations/FadeIn";
@@ -8,13 +8,34 @@ import { TextReveal } from "../animations/TextReveal";
 import { Icon } from "../common/Icon";
 import CountUp from "react-countup";
 import { useInView } from "react-intersection-observer";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, MotionValue, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
 const HERO_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-export function Hero() {
+interface HeroProps {
+  scrollYProgress?: MotionValue<number>;
+}
+
+export function Hero({ scrollYProgress: externalProgress }: HeroProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
   const shouldReduceMotion = useReducedMotion();
+
+  const { scrollYProgress: localProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+
+  const progress = externalProgress ?? localProgress;
+
+  // Left & right split-out scroll animations (completes in first ~40% of stage scroll)
+  const leftExitX = useTransform(progress, [0.03, 0.4], ["0%", "-120%"]);
+  const rightExitX = useTransform(progress, [0.03, 0.4], ["0%", "120%"]);
+  const sideExitOpacity = useTransform(progress, [0.05, 0.36], [1, 0]);
+  const sideExitScale = useTransform(progress, [0.03, 0.4], [1, 0.92]);
+
+  // Fade out Hero's background layer so the About section emerges directly from the center
+  const bgOpacity = useTransform(progress, [0.06, 0.36], [1, 0]);
 
   const stats = [
     { label: "Delivered Projects", value: 150, suffix: "+" },
@@ -32,27 +53,41 @@ export function Hero() {
 
   return (
     <section
-      id="home"
-      className="relative min-h-screen flex items-center justify-center pt-20 pb-16 sm:pt-24 sm:pb-20 lg:pt-24 lg:pb-20 overflow-hidden bg-[#fafcfd] text-[#061e43]"
+      ref={sectionRef}
+      className={`relative z-20 text-[#061e43] overflow-x-clip pointer-events-none ${
+        shouldReduceMotion ? "min-h-screen" : "min-h-[145vh] lg:min-h-0 lg:sticky lg:top-0 lg:h-screen"
+      }`}
     >
-      {/* Decorative Background Accents with Hardware Acceleration */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 select-none">
-        <div className="absolute -top-16 -left-16 w-56 h-56 bg-gradient-to-br from-[#061e43]/10 to-blue-600/5 rounded-full blur-3xl" />
-        <div className="absolute -bottom-16 -right-16 w-56 h-56 bg-gradient-to-tr from-cyan-500/10 to-blue-500/5 rounded-full blur-3xl" />
-
-        {/* Matrix Grid Lines */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(6,30,67,0.025)_1px,transparent_1px),linear-gradient(to_bottom,rgba(6,30,67,0.025)_1px,transparent_1px)] bg-[size:32px_32px]" />
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 xl:gap-12 items-center">
-        {/* Left Side Content — Slides in from outside left */}
+      <div className="sticky top-0 min-h-screen lg:h-screen flex items-center justify-center pt-16 pb-10 sm:pt-24 sm:pb-16 lg:pt-24 lg:pb-20 overflow-hidden">
+        {/* Decorative Background Accents with Hardware Acceleration */}
         <motion.div
-          className="lg:col-span-7 space-y-4 text-center lg:text-left will-change-transform"
-          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: -140 }}
-          whileInView={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.85, ease: HERO_EASE }}
+          style={shouldReduceMotion ? undefined : { opacity: bgOpacity }}
+          className="absolute inset-0 pointer-events-none overflow-hidden z-0 select-none bg-[#fafcfd]"
         >
+          <div className="absolute -top-16 -left-16 w-56 h-56 bg-gradient-to-br from-[#061e43]/10 to-blue-600/5 rounded-full blur-3xl" />
+          <div className="absolute -bottom-16 -right-16 w-56 h-56 bg-gradient-to-tr from-cyan-500/10 to-blue-500/5 rounded-full blur-3xl" />
+
+          {/* Matrix Grid Lines */}
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(6,30,67,0.025)_1px,transparent_1px),linear-gradient(to_bottom,rgba(6,30,67,0.025)_1px,transparent_1px)] bg-[size:32px_32px]" />
+        </motion.div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-12 items-center">
+          {/* Left Side Content — Slides in from left, exits to left on scroll */}
+          <motion.div
+            className="lg:col-span-7 will-change-transform pointer-events-auto"
+            style={
+              shouldReduceMotion
+                ? undefined
+                : { x: leftExitX, opacity: sideExitOpacity, scale: sideExitScale }
+            }
+          >
+            <motion.div
+              className="space-y-4 text-center lg:text-left will-change-transform"
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: -140 }}
+              whileInView={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.85, ease: HERO_EASE }}
+            >
           <h1 className="text-2xl sm:text-4xl lg:text-[2.35rem] font-extrabold tracking-tight text-[#061e43] leading-[1.18] max-w-2xl mx-auto lg:mx-0">
             <TextReveal text="Building Scalable Systems" className="text-[#061e43] block mb-1" />
             <span className="text-[#061e43] block">
@@ -105,39 +140,50 @@ export function Hero() {
                 </div>
               ))}
             </div>
-          </FadeIn>
-        </motion.div>
+            </FadeIn>
+            </motion.div>
+          </motion.div>
 
-        {/* Right Side Visual — Slides in from outside right */}
-        <motion.div
-          className="lg:col-span-5 relative flex items-center justify-center w-full will-change-transform"
-          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 140 }}
-          whileInView={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.85, delay: 0.12, ease: HERO_EASE }}
-        >
-          <div className="relative w-full aspect-square max-w-[320px] sm:max-w-[400px] lg:max-w-[460px] mx-auto flex items-center justify-center">
-            {/* Simple Modern Decorative Design (#84abc6) */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-10">
-              <div className="w-[74%] h-[74%] rounded-full bg-[#84abc6]/30" />
-              <div className="absolute w-[86%] h-[86%] rounded-full border border-[#84abc6]/45 translate-x-2 -translate-y-2" />
-              <div className="absolute top-[12%] right-[14%] w-4 h-4 rounded-full bg-[#84abc6]/65" />
-              <div className="absolute bottom-[14%] left-[12%] w-3 h-3 rounded-full bg-[#84abc6]/50" />
-            </div>
+          {/* Right Side Visual — Slides in from right, exits to right on scroll */}
+          <motion.div
+            className="lg:col-span-5 will-change-transform"
+            style={
+              shouldReduceMotion
+                ? undefined
+                : { x: rightExitX, opacity: sideExitOpacity, scale: sideExitScale }
+            }
+          >
+            <motion.div
+              className="relative flex items-center justify-center w-full will-change-transform"
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 140 }}
+              whileInView={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.85, delay: 0.12, ease: HERO_EASE }}
+            >
+              <div className="relative w-full aspect-square max-w-[240px] sm:max-w-[360px] lg:max-w-[460px] mx-auto flex items-center justify-center">
+                {/* Simple Modern Decorative Design (#84abc6) */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-10">
+                  <div className="w-[74%] h-[74%] rounded-full bg-[#84abc6]/30" />
+                  <div className="absolute w-[86%] h-[86%] rounded-full border border-[#84abc6]/45 translate-x-2 -translate-y-2" />
+                  <div className="absolute top-[12%] right-[14%] w-4 h-4 rounded-full bg-[#84abc6]/65" />
+                  <div className="absolute bottom-[14%] left-[12%] w-3 h-3 rounded-full bg-[#84abc6]/50" />
+                </div>
 
-            {/* Hero Image (borderless, no background) */}
-            <div className="relative w-full h-full z-20 flex items-center justify-center select-none pointer-events-none">
-              <Image
-                src="/hero.png"
-                alt="Matt Engineering Solutions Architecture"
-                width={460}
-                height={460}
-                priority
-                className="w-full h-full object-contain filter drop-shadow-[0_14px_30px_rgba(6,30,67,0.14)]"
-              />
-            </div>
-          </div>
-        </motion.div>
+                {/* Hero Image (borderless, no background) */}
+                <div className="relative w-full h-full z-20 flex items-center justify-center select-none pointer-events-none">
+                  <Image
+                    src="/hero.png"
+                    alt="Matt Engineering Solutions Architecture"
+                    width={460}
+                    height={460}
+                    priority
+                    className="w-full h-full object-contain filter drop-shadow-[0_14px_30px_rgba(6,30,67,0.14)]"
+                  />
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );
