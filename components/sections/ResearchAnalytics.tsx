@@ -373,7 +373,7 @@ export function ResearchAnalytics() {
     restDelta: 0.0005,
   });
 
-  // Trigger a 2-second hold once all 5 cards have fully expanded (progress >= 0.85)
+  // Trigger a 0.5-second hold once all 5 cards have fully expanded (progress >= 0.85)
   useEffect(() => {
     if (shouldReduceMotion) return;
 
@@ -384,7 +384,7 @@ export function ResearchAnalytics() {
         if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
         holdTimerRef.current = setTimeout(() => {
           isHoldingRef.current = false;
-        }, 2000);
+        }, 500);
       } else if (latest < 0.78) {
         hasHeldRef.current = false;
         if (isHoldingRef.current) {

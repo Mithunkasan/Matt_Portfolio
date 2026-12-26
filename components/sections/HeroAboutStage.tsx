@@ -34,7 +34,7 @@ export function HeroAboutStage({ children }: HeroAboutStageProps) {
       {!shouldReduceMotion && (
         <div
           ref={trackRef}
-          className="absolute top-0 left-0 right-0 h-[120vh] pointer-events-none"
+          className="absolute top-0 left-0 right-0 h-[120svh] sm:h-[120vh] pointer-events-none"
           aria-hidden="true"
         />
       )}
@@ -43,7 +43,7 @@ export function HeroAboutStage({ children }: HeroAboutStageProps) {
       <span id="home" className="absolute top-0 left-0 pointer-events-none" />
       <span
         id="about"
-        className="absolute top-[90vh] sm:top-[92vh] left-0 pointer-events-none"
+        className="absolute top-[90svh] sm:top-[92vh] left-0 pointer-events-none"
       />
 
       <Hero scrollYProgress={smoothProgress} />
@@ -51,7 +51,7 @@ export function HeroAboutStage({ children }: HeroAboutStageProps) {
 
       {/* Hold spacer: keeps About fixed in place before SoftwareDevelopment slides up */}
       {!shouldReduceMotion && (
-        <div className="h-[120vh] pointer-events-none" aria-hidden="true" />
+        <div className="h-[120svh] sm:h-[120vh] pointer-events-none" aria-hidden="true" />
       )}
 
       {/* Following section (SoftwareDevelopment) slides upward over the fixed About section */}

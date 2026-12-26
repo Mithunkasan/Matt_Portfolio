@@ -8,7 +8,7 @@ import { TextReveal } from "../animations/TextReveal";
 import { Icon } from "../common/Icon";
 import CountUp from "react-countup";
 import { useInView } from "react-intersection-observer";
-import { motion, MotionValue, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, MotionValue, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 
 const HERO_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -20,13 +20,9 @@ export function Hero({ scrollYProgress: externalProgress }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
   const shouldReduceMotion = useReducedMotion();
+  const fallbackProgress = useMotionValue(0);
 
-  const { scrollYProgress: localProgress } = useScroll({
-    target: externalProgress ? undefined : sectionRef,
-    offset: ["start start", "end end"],
-  });
-
-  const progress = externalProgress ?? localProgress;
+  const progress = externalProgress ?? fallbackProgress;
 
   // Left & right split-out scroll animations (starts immediately at scroll 0, completes by 72%)
   const leftExitX = useTransform(progress, [0, 0.72], ["0%", "-120%"]);
@@ -55,10 +51,10 @@ export function Hero({ scrollYProgress: externalProgress }: HeroProps) {
     <section
       ref={sectionRef}
       className={`relative z-10 text-[#061e43] overflow-x-clip ${
-        shouldReduceMotion ? "min-h-screen" : "sticky top-0 h-screen"
+        shouldReduceMotion ? "min-h-screen" : "sticky top-0 h-[100svh] sm:h-screen"
       }`}
     >
-      <div className="h-full flex items-center justify-center pt-16 pb-6 sm:pt-20 sm:pb-10 lg:pt-20 lg:pb-12 overflow-hidden">
+      <div className="h-full flex flex-col pt-[72px] sm:pt-[84px] pb-4 sm:pb-8 lg:pb-10 overflow-hidden">
         {/* Decorative Background Accents with Hardware Acceleration */}
         <motion.div
           style={shouldReduceMotion ? undefined : { opacity: bgOpacity }}
@@ -71,7 +67,7 @@ export function Hero({ scrollYProgress: externalProgress }: HeroProps) {
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(6,30,67,0.025)_1px,transparent_1px),linear-gradient(to_bottom,rgba(6,30,67,0.025)_1px,transparent_1px)] bg-[size:32px_32px]" />
         </motion.div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-12 items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full my-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 lg:gap-8 xl:gap-12 items-center">
           {/* Left Side Content — Slides in from left, exits to left on scroll */}
           <motion.div
             className="lg:col-span-7 will-change-transform pointer-events-auto"
@@ -82,13 +78,13 @@ export function Hero({ scrollYProgress: externalProgress }: HeroProps) {
             }
           >
             <motion.div
-              className="space-y-4 text-center lg:text-left will-change-transform"
+              className="space-y-2.5 sm:space-y-4 text-center lg:text-left will-change-transform"
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: -140 }}
               whileInView={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.85, ease: HERO_EASE }}
             >
-          <h1 className="text-2xl sm:text-4xl lg:text-[2.35rem] font-extrabold tracking-tight text-[#061e43] leading-[1.18] max-w-2xl mx-auto lg:mx-0">
+          <h1 className="text-xl sm:text-3xl lg:text-[2.35rem] font-extrabold tracking-tight text-[#061e43] leading-[1.16] max-w-2xl mx-auto lg:mx-0">
             <TextReveal text="Building Scalable Systems" className="text-[#061e43] block mb-1" />
             <span className="text-[#061e43] block">
               For Global Enterprises
@@ -124,7 +120,7 @@ export function Hero({ scrollYProgress: externalProgress }: HeroProps) {
 
           {/* Stat Ticker */}
           <FadeIn direction="up" delay={0.4}>
-            <div ref={ref} className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5 border-t border-[#061e43]/10 max-w-lg lg:max-w-none mx-auto lg:mx-0 text-center sm:text-left">
+            <div ref={ref} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 pt-3 sm:pt-5 border-t border-[#061e43]/10 max-w-lg lg:max-w-none mx-auto lg:mx-0 text-center sm:text-left">
               {stats.map((stat, i) => (
                 <div key={i} className="space-y-0.5">
                   <span className="block text-xl sm:text-2xl font-bold text-[#061e43] tracking-tight leading-none">
@@ -160,7 +156,7 @@ export function Hero({ scrollYProgress: externalProgress }: HeroProps) {
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.85, delay: 0.12, ease: HERO_EASE }}
             >
-              <div className="relative w-full aspect-square max-w-[200px] sm:max-w-[300px] lg:max-w-[420px] xl:max-w-[460px] mx-auto flex items-center justify-center">
+              <div className="relative w-full aspect-square max-w-[155px] sm:max-w-[270px] lg:max-w-[420px] xl:max-w-[460px] mx-auto flex items-center justify-center">
                 {/* Simple Modern Decorative Design (#84abc6) */}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-10">
                   <div className="w-[74%] h-[74%] rounded-full bg-[#84abc6]/30" />
