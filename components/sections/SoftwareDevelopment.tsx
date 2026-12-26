@@ -282,7 +282,7 @@ export function SoftwareDevelopment() {
   // leaving 0.92 -> 1.0 as a clean settle zone at the final card.
   const x = useTransform(smoothProgress, [0, 0.92, 1], [0, -maxTranslateX, -maxTranslateX]);
 
-  // Trigger a 2-second hold when the final card becomes fully visible
+  // Trigger a 0.5-second hold when the final card becomes fully visible
   useEffect(() => {
     if (shouldReduceMotion || maxTranslateX <= 0) return;
 
@@ -293,7 +293,7 @@ export function SoftwareDevelopment() {
         if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
         holdTimerRef.current = setTimeout(() => {
           isHoldingRef.current = false;
-        }, 2000);
+        }, 500);
       } else if (latest < 0.85) {
         hasHeldRef.current = false;
         if (isHoldingRef.current) {
