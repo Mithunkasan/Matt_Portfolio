@@ -57,6 +57,7 @@ export default function RootLayout({
       style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif' }}
     >
       <body
+        suppressHydrationWarning
         className="min-h-full flex flex-col font-sans text-[#061e43] bg-[#fafcfd] antialiased selection:bg-[#061e43] selection:text-white"
         style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif' }}
       >
