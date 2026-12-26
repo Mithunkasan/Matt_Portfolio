@@ -3,12 +3,18 @@
 import React, { useRef } from "react";
 import Image from "next/image";
 import { companyDetails } from "@/data/portfolioData";
-import { FadeIn } from "../animations/FadeIn";
 import { Icon } from "../common/Icon";
 import { GlassCard } from "../cards/GlassCard";
 import CountUp from "react-countup";
 import { useInView } from "react-intersection-observer";
-import { motion, MotionValue, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  MotionValue,
+  useMotionTemplate,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 
 interface AboutProps {
   scrollYProgress?: MotionValue<number>;
@@ -21,16 +27,16 @@ export function About({ scrollYProgress: externalProgress }: AboutProps) {
   const yearsExp = companyDetails.getYearsOfExperience();
 
   const { scrollYProgress: localProgress } = useScroll({
-    target: sectionRef,
+    target: externalProgress ? undefined : sectionRef,
     offset: ["start 0.45", "start start"],
   });
 
   const progress = externalProgress ?? localProgress;
 
-  // Emerge from center during 0.04 -> 0.42, then remain fixed at scale 1 / opacity 1
-  const emergeScale = useTransform(progress, [0.04, 0.42], [0.42, 1]);
-  const emergeOpacity = useTransform(progress, [0.04, 0.18, 0.4], [0, 0.45, 1]);
-  const emergeRadius = useTransform(progress, [0.04, 0.38, 0.42], [36, 10, 0]);
+  // Expand smoothly from the center via clipPath (starts immediately with scroll, finishes at 72%)
+  const clipInset = useTransform(progress, [0, 0.72], [50, 0]);
+  const clipRadius = useTransform(progress, [0, 0.62, 0.72], [32, 14, 0]);
+  const clipPath = useMotionTemplate`inset(${clipInset}% ${clipInset}% ${clipInset}% ${clipInset}% round ${clipRadius}px)`;
 
   const stats = [
     { label: "Projects Delivered", value: 150, suffix: "+", icon: "CheckCircle" },
@@ -41,156 +47,145 @@ export function About({ scrollYProgress: externalProgress }: AboutProps) {
   ];
 
   return (
-    <section
+    <motion.section
       ref={sectionRef}
-      className={`py-24 lg:py-20 bg-[#fafcfd] text-[#061e43] border-b border-[#061e43]/10 relative overflow-hidden z-10 ${
-        shouldReduceMotion ? "" : "-mt-[100vh] lg:sticky lg:top-0 lg:min-h-screen lg:flex lg:items-center"
+      style={shouldReduceMotion ? undefined : { clipPath, willChange: "clip-path" }}
+      className={`bg-[#fafcfd] text-[#061e43] border-b border-[#061e43]/10 relative z-20 ${
+        shouldReduceMotion
+          ? "pt-24 pb-12 overflow-hidden"
+          : "-mt-[100vh] sticky top-0 h-screen overflow-hidden"
       }`}
     >
-      <motion.div
-        style={
+      <div
+        className={
           shouldReduceMotion
-            ? undefined
-            : {
-                scale: emergeScale,
-                opacity: emergeOpacity,
-                borderRadius: emergeRadius,
-                transformOrigin: "center center",
-              }
+            ? "relative w-full"
+            : "h-full w-full overflow-y-auto md:overflow-y-visible overscroll-y-contain pt-[76px] sm:pt-[80px] xl:pt-[84px] pb-5 sm:pb-6 flex flex-col"
         }
-        className="relative w-full will-change-transform"
       >
-        <div className="absolute top-1/3 right-0 w-80 h-80 bg-blue-500/[0.03] blur-[140px] rounded-full pointer-events-none" />
+        <div className="relative w-full my-auto">
+          <div className="absolute top-1/3 right-0 w-80 h-80 bg-[radial-gradient(circle,rgba(59,130,246,0.04)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left Column: Mission & Senior Philosophy */}
-          <div className="lg:col-span-5 space-y-6">
-            <FadeIn direction="up">
-              <h2 className="text-2xl sm:text-3xl lg:text-[2rem] font-bold text-[#061e43] tracking-tight leading-snug">
-                Architecting Long-Term Digital Value
-              </h2>
-            </FadeIn>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 xl:gap-12 items-center">
+              {/* Left Column: Mission & Senior Philosophy */}
+              <div className="sm:col-span-2 lg:col-span-5 space-y-3 xl:space-y-4">
+                <h2 className="text-xl sm:text-2xl lg:text-[1.75rem] xl:text-[2rem] font-bold text-[#061e43] tracking-tight leading-snug">
+                  Architecting Long-Term Digital Value
+                </h2>
 
-            <div className="space-y-3.5 text-sm sm:text-[15px] text-[#061e43]/80 leading-relaxed font-normal">
-              <FadeIn direction="up" delay={0.1}>
-                <p>
-                  Matt Engineering Solutions is an international custom software development consultancy dedicated to architecting dependable, mission-critical digital systems.
-                </p>
-              </FadeIn>
-              <FadeIn direction="up" delay={0.2}>
-                <p>
-                  From ambitious ventures to multinational enterprises, we engineer scalable cloud infrastructures, responsive web applications, secure ecommerce engines, and business automations that deliver measurable impact.
-                </p>
-              </FadeIn>
-              <FadeIn direction="up" delay={0.3}>
-                <p>
-                  Rooted in over {yearsExp} years of collective software craftsmanship, our team pairs rigorous system architecture with clean, human-centered UI/UX design.
-                </p>
-              </FadeIn>
-            </div>
-          </div>
-
-          {/* Center Column: Portrait & Credibility Card */}
-          <div className="lg:col-span-3 flex justify-center">
-            <FadeIn direction="up" delay={0.3} className="w-full">
-              <GlassCard
-                glow
-                glowColor="default"
-                hoverEffect="lift"
-                className="p-6 bg-white/90 border-[#061e43]/15 rounded-3xl flex flex-col items-center text-center shadow-md relative overflow-hidden"
-              >
-                <div className="w-12 h-12 rounded-2xl bg-[#061e43]/5 flex items-center justify-center text-[#061e43] mb-4 border border-[#061e43]/10">
-                  <Icon name="Globe" className="w-6 h-6" />
+                <div className="space-y-2.5 xl:space-y-3.5 text-xs sm:text-sm xl:text-[15px] text-[#061e43]/80 leading-relaxed font-normal">
+                  <p>
+                    Matt Engineering Solutions is an international custom software development consultancy dedicated to architecting dependable, mission-critical digital systems.
+                  </p>
+                  <p>
+                    From ambitious ventures to multinational enterprises, we engineer scalable cloud infrastructures, responsive web applications, secure ecommerce engines, and business automations that deliver measurable impact.
+                  </p>
+                  <p>
+                    Rooted in over {yearsExp} years of collective software craftsmanship, our team pairs rigorous system architecture with clean, human-centered UI/UX design.
+                  </p>
                 </div>
+              </div>
 
-                <span className="text-3xl font-bold text-[#061e43] tracking-tight mb-1">
-                  150+
-                </span>
+              {/* Center Column: Portrait & Credibility Card */}
+              <div className="lg:col-span-3 flex justify-center">
+                <div className="w-full max-w-[260px] sm:max-w-none">
+                  <GlassCard
+                    glow
+                    glowColor="default"
+                    hoverEffect="lift"
+                    className="p-4 xl:p-5 bg-white/90 border-[#061e43]/15 rounded-3xl flex flex-col items-center text-center shadow-md relative overflow-hidden"
+                  >
+                    <div className="w-10 h-10 xl:w-11 xl:h-11 rounded-2xl bg-[#061e43]/5 flex items-center justify-center text-[#061e43] mb-2.5 xl:mb-3 border border-[#061e43]/10">
+                      <Icon name="Globe" className="w-5 h-5 xl:w-6 xl:h-6" />
+                    </div>
 
-                <p className="text-xs font-bold text-[#061e43]/70 uppercase tracking-wider mb-5">
-                  Projects Shipped Worldwide
-                </p>
+                    <span className="text-2xl xl:text-3xl font-bold text-[#061e43] tracking-tight mb-0.5">
+                      150+
+                    </span>
 
-                <div className="w-full aspect-[4/5] rounded-2xl overflow-hidden relative border border-[#061e43]/10 bg-slate-100 shadow-2xs">
-                  <Image
-                    src="/anisir-img.png"
-                    alt="Ani Sir"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 320px"
-                    loading="lazy"
-                    className="object-cover object-top transition-transform duration-500 hover:scale-105"
-                  />
+                    <p className="text-[11px] xl:text-xs font-bold text-[#061e43]/70 uppercase tracking-wider mb-3 xl:mb-4">
+                      Projects Shipped Worldwide
+                    </p>
+
+                    <div className="w-full h-[180px] sm:h-[200px] lg:h-[185px] xl:h-[225px] 2xl:h-[260px] rounded-2xl overflow-hidden relative border border-[#061e43]/10 bg-slate-100 shadow-2xs">
+                      <Image
+                        src="/anisir-img.png"
+                        alt="Ani Sir"
+                        fill
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 320px"
+                        className="object-cover object-top transition-transform duration-500 hover:scale-105"
+                      />
+                    </div>
+                  </GlassCard>
                 </div>
-              </GlassCard>
-            </FadeIn>
-          </div>
+              </div>
 
-          {/* Right Column: Workplace & Highlights */}
-          <div className="lg:col-span-4 flex flex-col items-center lg:items-start">
-            <div className="w-full max-w-[280px] space-y-6">
-              <FadeIn direction="up" delay={0.4}>
-                <div className="w-full aspect-[2/3] rounded-2xl overflow-hidden relative border border-[#061e43]/10 bg-slate-100 shadow-xs">
-                  <Image
-                    src="/asharsirimg.png"
-                    alt="Ashar Sir"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 280px"
-                    loading="lazy"
-                    className="object-cover object-top transition-transform duration-500 hover:scale-105"
-                  />
+              {/* Right Column: Workplace & Highlights */}
+              <div className="lg:col-span-4 flex flex-col items-center lg:items-start">
+                <div className="w-full max-w-[260px] sm:max-w-[240px] lg:max-w-[250px] xl:max-w-[270px] space-y-3 xl:space-y-4">
+                  <div className="w-full h-[185px] sm:h-[200px] lg:h-[190px] xl:h-[235px] 2xl:h-[270px] rounded-2xl overflow-hidden relative border border-[#061e43]/10 bg-slate-100 shadow-xs">
+                    <Image
+                      src="/asharsirimg.png"
+                      alt="Ashar Sir"
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 280px"
+                      className="object-cover object-top transition-transform duration-500 hover:scale-105"
+                    />
+                  </div>
+
+                  <div className="space-y-2.5 xl:space-y-3">
+                    {companyDetails.highlights.slice(0, 3).map((highlight, idx) => {
+                      const icons = ["Sparkles", "Target", "ShieldCheck"];
+                      const iconName = icons[idx] || "CheckCircle";
+
+                      return (
+                        <div key={idx} className="flex gap-3 items-start">
+                          <div className="w-8 h-8 xl:w-9 xl:h-9 rounded-xl bg-[#061e43] text-white flex items-center justify-center shrink-0 border border-[#061e43] shadow-xs">
+                            <Icon name={iconName} className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
+                          </div>
+                          <div className="space-y-0.5">
+                            <h4 className="text-xs xl:text-sm font-bold text-[#061e43] leading-tight">
+                              {highlight.title}
+                            </h4>
+                            <p className="text-[11px] xl:text-xs text-[#061e43]/70 leading-snug font-medium">
+                              {highlight.description}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              </FadeIn>
-
-              <div className="space-y-4">
-                {companyDetails.highlights.slice(0, 3).map((highlight, idx) => {
-                  const icons = ["Sparkles", "Target", "ShieldCheck"];
-                  const iconName = icons[idx] || "CheckCircle";
-
-                  return (
-                    <FadeIn key={idx} direction="up" delay={0.5 + idx * 0.08} className="flex gap-3.5 items-start">
-                      <div className="w-9 h-9 rounded-xl bg-[#061e43] text-white flex items-center justify-center shrink-0 border border-[#061e43] shadow-xs">
-                        <Icon name={iconName} className="w-4 h-4" />
-                      </div>
-                      <div className="space-y-0.5">
-                        <h4 className="text-sm font-bold text-[#061e43] leading-tight">
-                          {highlight.title}
-                        </h4>
-                        <p className="text-xs text-[#061e43]/70 leading-relaxed font-medium">
-                          {highlight.description}
-                        </p>
-                      </div>
-                    </FadeIn>
-                  );
-                })}
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Bottom Row - Complete Stats Grid */}
-        <div ref={ref} className="mt-18 pt-10 border-t border-[#061e43]/10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 text-center">
-          {stats.map((stat, idx) => (
-            <FadeIn key={idx} direction="up" delay={0.1 + idx * 0.05} className="space-y-2">
-              <div className="flex justify-center text-[#061e43]/80">
-                <Icon name={stat.icon} className="w-5 h-5" />
-              </div>
-              <span className="block text-2xl font-bold text-[#061e43] tracking-tight">
-                {inView ? (
-                  <CountUp start={0} end={stat.value} duration={2} separator="," suffix={stat.suffix} />
-                ) : (
-                  `0${stat.suffix}`
-                )}
-              </span>
-              <span className="block text-[11px] font-bold text-[#061e43]/70 uppercase tracking-wider font-sans">
-                {stat.label}
-              </span>
-            </FadeIn>
-          ))}
+            {/* Bottom Row - Complete Stats Grid */}
+            <div ref={ref} className="mt-5 pt-4 xl:mt-7 xl:pt-5 border-t border-[#061e43]/10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5 text-center">
+              {stats.map((stat, idx) => (
+                <div key={idx} className="space-y-1">
+                  <div className="flex justify-center text-[#061e43]/80">
+                    <Icon name={stat.icon} className="w-4 h-4 xl:w-5 xl:h-5" />
+                  </div>
+                  <span className="block text-xl xl:text-2xl font-bold text-[#061e43] tracking-tight">
+                    {inView ? (
+                      <CountUp start={0} end={stat.value} duration={2} separator="," suffix={stat.suffix} />
+                    ) : (
+                      `0${stat.suffix}`
+                    )}
+                  </span>
+                  <span className="block text-[10px] xl:text-[11px] font-bold text-[#061e43]/70 uppercase tracking-wider font-sans">
+                    {stat.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
-      </motion.div>
-    </section>
+    </motion.section>
   );
 }
 

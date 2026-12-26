@@ -22,20 +22,20 @@ export function Hero({ scrollYProgress: externalProgress }: HeroProps) {
   const shouldReduceMotion = useReducedMotion();
 
   const { scrollYProgress: localProgress } = useScroll({
-    target: sectionRef,
+    target: externalProgress ? undefined : sectionRef,
     offset: ["start start", "end end"],
   });
 
   const progress = externalProgress ?? localProgress;
 
-  // Left & right split-out scroll animations (completes in first ~40% of stage scroll)
-  const leftExitX = useTransform(progress, [0.03, 0.4], ["0%", "-120%"]);
-  const rightExitX = useTransform(progress, [0.03, 0.4], ["0%", "120%"]);
-  const sideExitOpacity = useTransform(progress, [0.05, 0.36], [1, 0]);
-  const sideExitScale = useTransform(progress, [0.03, 0.4], [1, 0.92]);
+  // Left & right split-out scroll animations (starts immediately at scroll 0, completes by 72%)
+  const leftExitX = useTransform(progress, [0, 0.72], ["0%", "-120%"]);
+  const rightExitX = useTransform(progress, [0, 0.72], ["0%", "120%"]);
+  const sideExitOpacity = useTransform(progress, [0.02, 0.65], [1, 0]);
+  const sideExitScale = useTransform(progress, [0, 0.72], [1, 0.92]);
 
   // Fade out Hero's background layer so the About section emerges directly from the center
-  const bgOpacity = useTransform(progress, [0.06, 0.36], [1, 0]);
+  const bgOpacity = useTransform(progress, [0.04, 0.65], [1, 0]);
 
   const stats = [
     { label: "Delivered Projects", value: 150, suffix: "+" },
@@ -54,11 +54,11 @@ export function Hero({ scrollYProgress: externalProgress }: HeroProps) {
   return (
     <section
       ref={sectionRef}
-      className={`relative z-20 text-[#061e43] overflow-x-clip pointer-events-none ${
-        shouldReduceMotion ? "min-h-screen" : "min-h-[145vh] lg:min-h-0 lg:sticky lg:top-0 lg:h-screen"
+      className={`relative z-10 text-[#061e43] overflow-x-clip ${
+        shouldReduceMotion ? "min-h-screen" : "sticky top-0 h-screen"
       }`}
     >
-      <div className="sticky top-0 min-h-screen lg:h-screen flex items-center justify-center pt-16 pb-10 sm:pt-24 sm:pb-16 lg:pt-24 lg:pb-20 overflow-hidden">
+      <div className="h-full flex items-center justify-center pt-16 pb-6 sm:pt-20 sm:pb-10 lg:pt-20 lg:pb-12 overflow-hidden">
         {/* Decorative Background Accents with Hardware Acceleration */}
         <motion.div
           style={shouldReduceMotion ? undefined : { opacity: bgOpacity }}
@@ -160,7 +160,7 @@ export function Hero({ scrollYProgress: externalProgress }: HeroProps) {
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.85, delay: 0.12, ease: HERO_EASE }}
             >
-              <div className="relative w-full aspect-square max-w-[240px] sm:max-w-[360px] lg:max-w-[460px] mx-auto flex items-center justify-center">
+              <div className="relative w-full aspect-square max-w-[200px] sm:max-w-[300px] lg:max-w-[420px] xl:max-w-[460px] mx-auto flex items-center justify-center">
                 {/* Simple Modern Decorative Design (#84abc6) */}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-10">
                   <div className="w-[74%] h-[74%] rounded-full bg-[#84abc6]/30" />

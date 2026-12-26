@@ -24,10 +24,9 @@ export default function Home() {
       <div className="relative mt-[100vh] z-10 bg-[#fafcfd] text-[#061e43] shadow-[0_-20px_50px_rgba(3,15,35,0.35)] flex flex-col flex-grow">
         <Navbar />
         <main className="flex-grow">
-          <HeroAboutStage />
-          <SectionEntrance>
+          <HeroAboutStage>
             <SoftwareDevelopment />
-          </SectionEntrance>
+          </HeroAboutStage>
           <SectionEntrance>
             <ResearchAnalytics />
           </SectionEntrance>
