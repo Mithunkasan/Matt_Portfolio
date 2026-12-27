@@ -2,14 +2,9 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 import { FadeIn } from "../animations/FadeIn";
-import { AccordionRevealCard } from "../animations/CardAnimations";
 import {
-  BrainCircuit,
-  Cpu,
-  Activity,
-  Sparkles,
-  ShieldCheck,
   CheckCircle2,
   ArrowRight,
   Maximize2,
@@ -51,6 +46,7 @@ export const aimlProjects: AIMLProjectItem[] = [
       "Integrated EDA simulator compatibility (ModelSim, Questa)",
     ],
     technologies: ["Verilog", "Python", "Deep Learning", "EDA Tooling", "FPGA"],
+    status: "EDA Verified",
   },
   {
     id: "brain-tumor-ai",
@@ -145,6 +141,7 @@ export const aimlProjects: AIMLProjectItem[] = [
 export function AIMLTeam() {
   const [selectedImage, setSelectedImage] = useState<{ src: string; title: string } | null>(null);
   const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
+  const shouldReduceMotion = useReducedMotion();
 
   const toggleCapabilities = (id: string) => {
     setExpandedProjects((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -165,210 +162,225 @@ export function AIMLTeam() {
   return (
     <section
       id="ai-ml-team"
-      className="py-16 sm:py-20 lg:py-24 bg-[#fafcfd] text-[#061e43] border-b border-[#061e43]/10 relative z-10 overflow-hidden"
+      className="py-16 sm:py-20 lg:py-24 bg-[#fafcfd] text-[#061e43] border-b border-[#061e43]/10 relative z-10"
     >
-      {/* Background Ambience */}
-      <div className="absolute top-1/3 -left-32 w-96 h-96 bg-blue-500/[0.04] blur-[140px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-1/3 -right-32 w-96 h-96 bg-indigo-500/[0.04] blur-[140px] rounded-full pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        {/* ========================================================================= */}
-        {/* SECTION HEADER                                                            */}
-        {/* ========================================================================= */}
-        <div className="text-center space-y-3.5 max-w-3xl mx-auto mb-14 sm:mb-16">
+      <div className="max-w-7xl mx-auto px-6">
+        {/* Section Header */}
+        <div className="max-w-3xl mx-auto text-center space-y-3 mb-12 sm:mb-16">
           <FadeIn direction="up">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#2e5994] mb-1.5">
+              AI &amp; Machine Learning Engineering
+            </p>
             <h2 className="text-2xl sm:text-3xl lg:text-[2rem] font-bold text-[#061e43] tracking-tight">
-              AI & Machine Learning Team Deployments
+              AI &amp; Machine Learning Team Deployments
             </h2>
           </FadeIn>
 
-          <FadeIn direction="up" delay={0.2}>
-            <p className="text-sm sm:text-base text-[#061e43]/75 leading-relaxed font-medium">
-              Engineered and validated by our dedicated AI & Machine Learning team. From hardware EDA
-              verification and biomedical computer vision to real-time supply chain forecasting and fraud
+          <FadeIn direction="up" delay={0.12}>
+            <p className="text-sm sm:text-base text-[#061e43]/75 leading-relaxed font-normal">
+              Engineered and validated by our dedicated AI &amp; Machine Learning team—from hardware
+              EDA verification and biomedical computer vision to supply chain forecasting and fraud
               prevention.
             </p>
           </FadeIn>
         </div>
 
-        {/* ========================================================================= */}
-        {/* PROJECT CARDS GRID (CARD FORMAT)                                          */}
-        {/* ========================================================================= */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+        {/* Clean Alternating Case-Study List */}
+        <div className="space-y-8 sm:space-y-10">
           {aimlProjects.map((project, idx) => {
+            const isReversed = idx % 2 === 1;
             const isExpanded = !!expandedProjects[project.id];
+
             return (
-              <AccordionRevealCard key={project.id} index={idx} className="h-full">
-                <div className="group bg-white rounded-2xl border border-[#061e43]/12 hover:border-[#061e43]/30 hover:shadow-xl transition-all duration-300 flex flex-col h-full overflow-hidden">
-                  {/* Visual Image Card Header */}
-                  <div className="relative w-full aspect-[16/9] overflow-hidden bg-slate-100 border-b border-[#061e43]/10">
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      loading="lazy"
-                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                    />
+              <motion.article
+                key={project.id}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+                whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: 0.45,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="group rounded-2xl bg-white border border-[#061e43]/10 hover:border-[#061e43]/25 shadow-[0_2px_16px_rgba(6,30,67,0.04)] hover:shadow-[0_12px_32px_rgba(6,30,67,0.08)] transition-all duration-300 p-5 sm:p-6 lg:p-8"
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-9 items-center">
+                  {/* Visual & Benchmark Column (5 cols) */}
+                  <div className={`lg:col-span-5 space-y-3 ${isReversed ? "lg:order-2" : "lg:order-1"}`}>
+                    <div className="relative rounded-xl overflow-hidden bg-slate-100 border border-[#061e43]/10 aspect-[16/10] lg:aspect-[4/3]">
+                      <Image
+                        src={project.image}
+                        alt={project.title}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 42vw"
+                        loading="lazy"
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setSelectedImage({ src: project.image, title: project.title })}
+                        className="absolute bottom-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#061e43] border border-[#061e43]/10 shadow-xs flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+                        aria-label={`View enlarged visual of ${project.title}`}
+                        title="Enlarge Image"
+                      >
+                        <Maximize2 size={13} />
+                      </button>
+                    </div>
 
-                    {/* Gradient Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#061e43]/85 via-[#061e43]/30 to-transparent opacity-65 group-hover:opacity-85 transition-opacity duration-300" />
-
-                    {/* Floating Expand Visual Button */}
-                    <button
-                      type="button"
-                      onClick={() => setSelectedImage({ src: project.image, title: project.title })}
-                      className="absolute bottom-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#061e43] shadow-md flex items-center justify-center transition-transform hover:scale-110 active:scale-95 cursor-pointer"
-                      aria-label={`View enlarged visual of ${project.title}`}
-                      title="Enlarge Image"
-                    >
-                      <Maximize2 size={13} />
-                    </button>
-
-                    {/* Metrics Pills on Hover Overlay */}
-                    <div className="absolute bottom-2.5 left-2.5 z-10 flex flex-wrap gap-1.5 max-w-[calc(100%-48px)]">
-                      {project.metrics.map((m, i) => (
-                        <div
-                          key={i}
-                          className="bg-[#061e43]/90 backdrop-blur-md border border-white/15 px-2 py-0.5 rounded-md text-[9.5px] font-sans text-white flex items-center"
-                        >
-                          <span className="text-white/60 mr-1">{m.label}:</span>
-                          <span className="font-bold text-cyan-300">{m.value}</span>
+                    {/* Clean Benchmark Strip Below Image */}
+                    <div className="grid grid-cols-2 divide-x divide-[#061e43]/10 rounded-xl bg-slate-50 border border-[#061e43]/8 py-2.5 px-3">
+                      {project.metrics.map((metric, i) => (
+                        <div key={i} className={i === 0 ? "pr-3" : "pl-3"}>
+                          <span className="block text-[10px] font-medium uppercase tracking-wider text-[#061e43]/55">
+                            {metric.label}
+                          </span>
+                          <span className="block text-sm font-bold text-[#061e43] mt-0.5">
+                            {metric.value}
+                          </span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  {/* Card Content Body */}
-                  <div className="p-4 sm:p-5 flex flex-col justify-between flex-grow">
+                  {/* Technical Specification Column (7 cols) */}
+                  <div
+                    className={`lg:col-span-7 flex flex-col justify-between space-y-4 ${
+                      isReversed ? "lg:order-1" : "lg:order-2"
+                    }`}
+                  >
                     <div>
-                      {/* Badge & Title */}
-                      <div className="mb-2">
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="text-[10px] font-sans font-bold text-[#2e5994] uppercase tracking-wider block">
-                            {project.badge}
+                      {/* Metadata Row */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#2e5994]">
+                          {project.badge}
+                        </span>
+                        {project.status && (
+                          <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-[#061e43]/75 border border-[#061e43]/10">
+                            {project.status}
                           </span>
-                          {project.status && (
-                            <span className="text-[9px] font-sans font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
-                              {project.status}
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="text-base font-bold text-[#061e43] group-hover:text-[#2e5994] transition-colors duration-200 line-clamp-1">
-                          {project.title}
-                        </h3>
-                        <p className="text-[11px] font-medium text-[#061e43]/60 italic mt-0.5 line-clamp-1">
-                          {project.tagline}
-                        </p>
+                        )}
                       </div>
 
-                      {/* Concise Description */}
-                      <p className="text-xs text-[#061e43]/75 leading-relaxed font-medium line-clamp-2 mb-3">
+                      {/* Title & Tagline */}
+                      <h3 className="text-lg sm:text-xl font-bold text-[#061e43] group-hover:text-[#2e5994] transition-colors tracking-tight">
+                        {project.title}
+                      </h3>
+                      <p className="text-xs sm:text-[13px] font-medium text-[#061e43]/60 mt-0.5 mb-3">
+                        {project.tagline}
+                      </p>
+
+                      {/* Description */}
+                      <p className="text-xs sm:text-sm text-[#061e43]/75 leading-relaxed font-normal mb-4">
                         {project.description}
                       </p>
 
-                      {/* Compact Capabilities with Accordion Toggle */}
-                      <div className="mb-3.5 bg-slate-50/70 rounded-xl p-2.5 border border-[#061e43]/8">
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[9.5px] font-sans uppercase tracking-wider text-[#061e43]/60 font-bold">
-                            Key Capabilities
+                      {/* Capabilities */}
+                      <div className="pt-3 border-t border-[#061e43]/8">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#061e43]/55">
+                            Core Capabilities
                           </span>
                           {project.deliverables.length > 2 && (
                             <button
                               type="button"
                               onClick={() => toggleCapabilities(project.id)}
-                              className="text-[10px] font-sans font-semibold text-[#2e5994] hover:text-[#061e43] cursor-pointer flex items-center gap-0.5 transition-colors"
+                              className="sm:hidden text-[11px] font-semibold text-[#2e5994] hover:text-[#061e43] cursor-pointer flex items-center gap-0.5 transition-colors"
                               aria-expanded={isExpanded}
                             >
-                              <span>{isExpanded ? "Show less" : `+${project.deliverables.length - 2} more`}</span>
-                              <ChevronDown size={11} className={`transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
+                              <span>
+                                {isExpanded
+                                  ? "Show less"
+                                  : `+${project.deliverables.length - 2} more`}
+                              </span>
+                              <ChevronDown
+                                size={12}
+                                className={`transition-transform duration-200 ${
+                                  isExpanded ? "rotate-180" : ""
+                                }`}
+                              />
                             </button>
                           )}
                         </div>
-                        <ul className="space-y-1 text-xs text-[#061e43]/85 font-medium">
-                          {(isExpanded ? project.deliverables : project.deliverables.slice(0, 2)).map((item, i) => (
-                            <li key={i} className="flex items-start gap-1.5">
-                              <CheckCircle2 size={12} className="text-[#2e5994] mt-0.5 shrink-0" />
-                              <span className={`text-[11px] leading-snug ${isExpanded ? "" : "line-clamp-1"}`}>{item}</span>
-                            </li>
-                          ))}
+
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-[#061e43]/80">
+                          {project.deliverables.map((item, i) => {
+                            const hiddenOnMobile = !isExpanded && i >= 2;
+                            return (
+                              <li
+                                key={i}
+                                className={`items-start gap-2 ${
+                                  hiddenOnMobile ? "hidden sm:flex" : "flex"
+                                }`}
+                              >
+                                <CheckCircle2
+                                  size={13}
+                                  className="text-[#2e5994] mt-0.5 shrink-0"
+                                />
+                                <span className="text-[12px] leading-snug">{item}</span>
+                              </li>
+                            );
+                          })}
                         </ul>
                       </div>
                     </div>
 
-                    {/* Card Footer: Tech Stack & CTA Button */}
-                    <div>
-                      {/* Technologies Chips */}
-                      <div className="flex flex-wrap gap-1 mb-3">
-                        {project.technologies.slice(0, 4).map((tech, i) => (
+                    {/* Footer: Tech Tags & CTA */}
+                    <div className="pt-3 border-t border-[#061e43]/8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {project.technologies.map((tech, i) => (
                           <span
                             key={i}
-                            className="px-2 py-0.5 rounded text-[9px] font-sans font-bold bg-[#061e43]/5 text-[#061e43]"
+                            className="px-2.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-[#061e43]/75"
                           >
                             {tech}
                           </span>
                         ))}
-                        {project.technologies.length > 4 && (
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-sans font-bold text-[#061e43]/60 bg-[#061e43]/[0.03]">
-                            +{project.technologies.length - 4}
-                          </span>
-                        )}
                       </div>
 
-                      {/* Inquiry Button */}
                       <button
                         type="button"
                         onClick={() => handleInquireProject(project.title)}
-                        className="w-full py-2.5 px-4 rounded-xl text-xs font-bold font-sans transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer bg-[#061e43] hover:bg-[#0d2a58] text-white shadow-xs group/btn active:scale-[0.98]"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer bg-[#061e43] hover:bg-[#0d2a58] text-white shrink-0"
                       >
                         <span>Inquire About Model</span>
-                        <ArrowRight size={13} className="group-hover/btn:translate-x-1 transition-transform" />
+                        <ArrowRight size={13} />
                       </button>
                     </div>
                   </div>
                 </div>
-              </AccordionRevealCard>
+              </motion.article>
             );
           })}
         </div>
 
-        {/* ========================================================================= */}
-        {/* BOTTOM CALLOUT / STATS STRIP                                              */}
-        {/* ========================================================================= */}
-        <div className="mt-14 pt-8 border-t border-[#061e43]/10 flex flex-col md:flex-row items-center justify-between gap-6 text-xs font-sans text-[#061e43]/70">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>AI / ML TEAM · 5 HIGH-PERFORMANCE INTELLIGENCE SYSTEMS READY FOR DEPLOYMENT</span>
-          </div>
-
+        {/* Bottom Consultation Strip */}
+        <div className="mt-12 pt-6 border-t border-[#061e43]/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#061e43]/65">
+          <span>AI &amp; Machine Learning Team · 5 Production-Ready Systems</span>
           <button
             type="button"
             onClick={() => handleInquireProject("Custom AI/ML Model Engineering & Architecture")}
-            className="font-bold text-[#061e43] hover:text-[#2e5994] transition-colors flex items-center gap-1.5 cursor-pointer group"
+            className="font-semibold text-[#061e43] hover:text-[#2e5994] transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <span>Request custom AI/ML model architecture consultation</span>
-            <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+            <span>Request custom AI/ML architecture consultation</span>
+            <ArrowRight size={13} />
           </button>
         </div>
       </div>
 
-      {/* ========================================================================= */}
-      {/* IMAGE PREVIEW LIGHTBOX MODAL                                              */}
-      {/* ========================================================================= */}
+      {/* Image Preview Lightbox */}
       {selectedImage && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-[#061e43]/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-[#061e43]/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
           onClick={() => setSelectedImage(null)}
         >
           <div
-            className="relative max-w-4xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-white/20"
+            className="relative max-w-4xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-[#061e43]/15"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 bg-[#061e43] text-white flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-sans uppercase tracking-wider text-cyan-300 block">
+                <span className="text-[10px] uppercase tracking-wider text-white/70 block">
                   AI / ML Team System Visual
                 </span>
                 <h4 className="text-base font-bold tracking-tight">{selectedImage.title}</h4>
@@ -391,8 +403,8 @@ export function AIMLTeam() {
                 className="object-contain"
               />
             </div>
-            <div className="p-4 bg-slate-50 flex items-center justify-between text-xs text-[#061e43]/70 font-sans">
-              <span>Image asset: {selectedImage.src}</span>
+            <div className="p-4 bg-slate-50 flex items-center justify-between text-xs text-[#061e43]/70">
+              <span>{selectedImage.title}</span>
               <button
                 type="button"
                 onClick={() => {
@@ -400,7 +412,7 @@ export function AIMLTeam() {
                   setSelectedImage(null);
                   handleInquireProject(title);
                 }}
-                className="px-4 py-1.5 rounded-lg bg-[#061e43] text-white font-bold hover:bg-[#0d2a58] transition-colors cursor-pointer"
+                className="px-4 py-1.5 rounded-lg bg-[#061e43] text-white font-semibold hover:bg-[#0d2a58] transition-colors cursor-pointer"
               >
                 Consult on this Project &rarr;
               </button>

@@ -6,10 +6,11 @@ import { SoftwareDevelopment } from "@/components/sections/SoftwareDevelopment";
 import { ResearchAnalytics } from "@/components/sections/ResearchAnalytics";
 import { DataScienceAnalytics } from "@/components/sections/DataScienceAnalytics";
 import { AIMLTeam } from "@/components/sections/AIMLTeam";
+import { AIProducts } from "@/components/sections/AIProducts";
 import { HardwareEngineering } from "@/components/sections/HardwareEngineering";
+import { BusinessAnalyst } from "@/components/sections/BusinessAnalyst";
 import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
 import { GlobalPresence } from "@/components/sections/GlobalPresence";
-import { InternalProducts } from "@/components/sections/InternalProducts";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/common/Footer";
 import { SectionEntrance } from "@/components/animations/CardAnimations";
@@ -37,16 +38,19 @@ export default function Home() {
             <AIMLTeam />
           </SectionEntrance>
           <SectionEntrance>
+            <AIProducts />
+          </SectionEntrance>
+          <SectionEntrance>
             <HardwareEngineering />
+          </SectionEntrance>
+          <SectionEntrance>
+            <BusinessAnalyst />
           </SectionEntrance>
           <SectionEntrance>
             <FeaturedProjects />
           </SectionEntrance>
           <SectionEntrance>
             <GlobalPresence />
-          </SectionEntrance>
-          <SectionEntrance>
-            <InternalProducts />
           </SectionEntrance>
           <SectionEntrance>
             <Contact />
