@@ -15,10 +15,7 @@ import {
   Boxes,
   CheckCircle2,
   ArrowRight,
-  Sparkles,
   SlidersHorizontal,
-  Compass,
-  Radio,
   ChevronDown,
 } from "lucide-react";
 
@@ -204,39 +201,6 @@ export const hardwareCapabilities: HardwareCapabilityItem[] = [
       "Operational twin simulations",
     ],
     techTags: ["Digital Twin", "Real-Time Monitoring", "Virtual Representation", "System Visualization", "Performance Optimization"],
-  },
-];
-
-const engineeringApproach = [
-  {
-    step: "01",
-    title: "Concept & Research",
-    description: "Understanding engineering requirements, identifying technical challenges, and defining the solution architecture.",
-    icon: <Compass className="w-4 h-4 text-[#2e5994]" />,
-  },
-  {
-    step: "02",
-    title: "Design & Development",
-    description: "Designing hardware systems, electronic circuits, embedded applications, and connected devices.",
-    icon: <Radio className="w-4 h-4 text-[#2e5994]" />,
-  },
-  {
-    step: "03",
-    title: "Simulation & Prototyping",
-    description: "Testing engineering concepts through simulation, modeling, and hardware prototyping.",
-    icon: <Activity className="w-4 h-4 text-[#2e5994]" />,
-  },
-  {
-    step: "04",
-    title: "Integration & Testing",
-    description: "Integrating hardware, software, sensors, and communication technologies while evaluating system functionality.",
-    icon: <Layers className="w-4 h-4 text-[#2e5994]" />,
-  },
-  {
-    step: "05",
-    title: "Optimization & Innovation",
-    description: "Improving system performance, reliability, and functionality through continuous engineering development.",
-    icon: <Sparkles className="w-4 h-4 text-[#2e5994]" />,
   },
 ];
 
@@ -435,46 +399,6 @@ export function HardwareEngineering() {
               </AccordionRevealCard>
             );
           })}
-        </div>
-
-        {/* ========================================================================= */}
-        {/* OUR ENGINEERING APPROACH (5 PROGRESSIVE PILLARS)                          */}
-        {/* ========================================================================= */}
-        <div className="mt-20 pt-16 border-t border-[#061e43]/10">
-          <div className="text-center space-y-3 max-w-2xl mx-auto mb-12">
-            <FadeIn direction="up">
-              <h3 className="text-xl sm:text-2xl font-bold text-[#061e43] tracking-tight">
-                Our Engineering Approach
-              </h3>
-            </FadeIn>
-            <FadeIn direction="up" delay={0.15}>
-              <p className="text-xs sm:text-sm text-[#061e43]/75 font-medium">
-                From initial conceptualization to physical integration, our 5-phase engineering lifecycle ensures rigorous testing, functional verification, and continuous innovation.
-              </p>
-            </FadeIn>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {engineeringApproach.map((phase, idx) => (
-              <FadeIn key={phase.step} direction="up" delay={idx * 0.08} className="h-full">
-                <div className="h-full p-5 rounded-2xl bg-white border border-[#061e43]/10 hover:border-[#061e43]/30 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group">
-                  <div className="space-y-3">
-                    <div className="w-9 h-9 rounded-xl bg-[#061e43]/5 border border-[#061e43]/10 flex items-center justify-center text-[#061e43] group-hover:bg-[#061e43] group-hover:text-white transition-colors mb-2">
-                      {phase.icon}
-                    </div>
-
-                    <h4 className="text-sm font-bold text-[#061e43] leading-snug">
-                      {phase.title}
-                    </h4>
-
-                    <p className="text-xs text-[#061e43]/70 leading-relaxed font-medium">
-                      {phase.description}
-                    </p>
-                  </div>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
         </div>
 
         {/* ========================================================================= */}

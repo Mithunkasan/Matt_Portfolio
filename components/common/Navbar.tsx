@@ -14,7 +14,9 @@ const navItems = [
   { label: "Research", id: "research-analytics" },
   { label: "Data Science", id: "data-science" },
   { label: "AI / ML", id: "ai-ml-team" },
+  { label: "AI Products", id: "ai-products" },
   { label: "Hardware & IoT", id: "hardware-engineering" },
+  { label: "Business Analyst", id: "business-analyst" },
   { label: "Projects", id: "projects" },
   { label: "Contact", id: "contact" }
 ];
@@ -124,14 +126,14 @@ export function Navbar() {
           </button>
 
           {/* Desktop Navigation Pill */}
-          <nav className="hidden xl:flex items-center gap-0.5 xl:gap-1 2xl:gap-1.5 bg-white/85 border border-[#061e43]/10 px-1.5 py-1 xl:px-2.5 xl:py-1.5 rounded-full backdrop-blur-md shadow-xs">
+          <nav className="hidden xl:flex items-center gap-0.5 2xl:gap-1 bg-white/85 border border-[#061e43]/10 px-1.5 py-1 xl:px-2 xl:py-1.5 rounded-full backdrop-blur-md shadow-xs">
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => scrollTo(item.id)}
-                  className={`relative inline-flex items-center justify-center whitespace-nowrap px-2.5 xl:px-3 2xl:px-3.5 py-1.5 xl:py-2 rounded-full text-xs xl:text-[13px] 2xl:text-sm font-semibold tracking-normal leading-none transition-colors cursor-pointer focus:outline-none shrink-0 ${
+                  className={`relative inline-flex items-center justify-center whitespace-nowrap px-2 xl:px-2.5 2xl:px-3 py-1.5 xl:py-2 rounded-full text-[11px] xl:text-xs 2xl:text-[13px] font-semibold tracking-normal leading-none transition-colors cursor-pointer focus:outline-none shrink-0 ${
                     isActive
                       ? "text-white"
                       : "text-[#061e43]/75 hover:text-[#061e43] hover:bg-slate-100/60"
